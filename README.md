@@ -54,6 +54,7 @@ More info in the [manual](doc/manual.md) .
 | [Disks and diskettes](doc/disks.md) | where the software comes from, and how to put it in |
 | [Keyboard, mouse and the menu](doc/controls.md) | driving the machine and driving the emulator |
 | [Printing](doc/printing.md) | the ImageWriter on the printer port, and where the pages go |
+| [Ethernet](doc/ethernet.md) | the Asante EN/SC on the SCSI port, and Linux on the Internet |
 | [Command line options](doc/options.md) | every option of both frontends |
 | [Speed, the clock and the tracers](doc/advanced.md) | the emulator's own knobs, and the debugging tools |
 | [When something goes wrong](doc/troubleshooting.md) | the failures worth recognising |

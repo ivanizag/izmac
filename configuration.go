@@ -116,6 +116,14 @@ type Configuration struct {
 	// Chooser, the host's when it is empty
 	ShareName string
 
+	/*
+		Ethernet puts an Asante EN/SC on the SCSI bus, an Ethernet adapter
+		for the SCSI port, and says what is on the other end of its wire:
+		EthernetNAT for a network of izmac's own that reaches the host's
+		through ordinary sockets. Empty is no adapter.
+	*/
+	Ethernet string
+
 	// PrinterFile is where the printer writes: the file the raw mode
 	// appends to, or the prefix of the pages the ImageWriter draws. Empty
 	// takes the default of whichever mode is in use.
@@ -182,6 +190,13 @@ const (
 	*/
 	MouseAbsolute = "absolute"
 	MouseRelative = "relative"
+
+	/*
+		EthernetNAT is the network on the other end of the EN/SC: a router
+		of izmac's own, as QEMU's user networking is one, with the machine
+		at 10.0.2.15, the router at 10.0.2.2 and a name server at 10.0.2.3.
+	*/
+	EthernetNAT = "nat"
 
 	// The two serial ports a printer can be put on, named as the machine's
 	// own software names them
@@ -515,6 +530,10 @@ func (c *Configuration) AddFlags(fs *flag.FlagSet) {
 	fs.StringVar(&c.PrinterFile, "printerfile", c.PrinterFile,
 		"where the printer writes: the file the raw mode appends to, or "+
 			"the prefix of the page images. Each mode has its own default")
+	fs.StringVar(&c.Ethernet, "ethernet", c.Ethernet,
+		"put an Asante EN/SC Ethernet adapter on the SCSI bus: '"+
+			EthernetNAT+"' for a network of izmac's own that reaches "+
+			"yours, with the machine at 10.0.2.15")
 	fs.StringVar(&c.Speed, "speed", c.Speed,
 		"cpu speed in Mhz, '"+SpeedPlus+"' for the real "+
 			"7.8336Mhz of the machine, '"+SpeedFull+"' for as fast as "+
@@ -554,6 +573,18 @@ func (c *Configuration) Validate() error {
 	if len(c.DiskFiles) > scsi.TargetCount {
 		return fmt.Errorf("the bus takes %v disks, %v were given",
 			scsi.TargetCount, len(c.DiskFiles))
+	}
+
+	switch c.Ethernet {
+	case "", EthernetNAT:
+	default:
+		return fmt.Errorf("unknown Ethernet network %q, use %v",
+			c.Ethernet, EthernetNAT)
+	}
+	if c.Ethernet != "" && len(c.DiskFiles) > scsi.TargetCount-1 {
+		return fmt.Errorf("the Ethernet adapter takes an id of the SCSI bus, "+
+			"which leaves room for %v disks, %v were given",
+			scsi.TargetCount-1, len(c.DiskFiles))
 	}
 
 	if c.ScsiDriverFile == "" {

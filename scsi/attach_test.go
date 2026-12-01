@@ -20,8 +20,8 @@ func TestEachDiskAnswersToItsOwnId(t *testing.T) {
 		if bus.selected == nil {
 			t.Fatalf("selecting the id %v answered nothing", id)
 		}
-		if bus.selected.id != id {
-			t.Errorf("selecting the id %v answered the id %v", id, bus.selected.id)
+		if bus.selected.targetId() != id {
+			t.Errorf("selecting the id %v answered the id %v", id, bus.selected.targetId())
 		}
 
 		// Read the capacity, which is different on each of them
@@ -44,7 +44,7 @@ func TestSelectingAnIdWithNothingOnItAnswersNothing(t *testing.T) {
 
 	selectTarget(bus, 3)
 	if bus.selected != nil {
-		t.Errorf("the id 3 was answered by the device at the id %v", bus.selected.id)
+		t.Errorf("the id 3 was answered by the device at the id %v", bus.selected.targetId())
 	}
 	if bus.currentPhase() != phaseBusFree {
 		t.Errorf("the bus is on %v after selecting nothing", bus.currentPhase())

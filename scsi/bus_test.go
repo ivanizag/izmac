@@ -35,7 +35,7 @@ func newTestScsi(t *testing.T, blocks uint32) (*Bus, storage.BlockDisk) {
 
 // theTarget is the only device the tests put on the bus
 func (s *Bus) theTarget() *Disk {
-	return s.targets[testDiskId]
+	return s.targets[testDiskId].(*Disk)
 }
 
 /*

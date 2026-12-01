@@ -16,6 +16,7 @@ read the first two and stop; the rest is there when you want it.
 | [Keyboard, mouse and the menu](controls.md) | driving the machine and driving the emulator |
 | [Printing](printing.md) | the ImageWriter on the printer port, and where the pages go |
 | [AppleTalk](appletalk.md) | LocalTalk on the printer port |
+| [Ethernet](ethernet.md) | the Asante EN/SC on the SCSI port, and Linux on the Internet |
 | [Command line options](options.md) | every option of both frontends |
 | [Speed, the clock and the tracers](advanced.md) | the emulator's own knobs, and the debugging tools |
 | [When something goes wrong](troubleshooting.md) | the failures worth recognising |
