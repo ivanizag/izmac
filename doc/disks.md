@@ -158,7 +158,9 @@ BinHex (`.hqx`), MacBinary (`.bin`), zip and gzip are unpacked by izmac
 itself. StuffIt in all its versions, Compact Pro, 7-Zip and RAR are handed to
 `unar`, from The Unarchiver, which has to be installed for those
 (`brew install unar`, or `unar` in most package managers). Without it izmac says
-which archive needed it.
+which archive needed it. A self-extracting archive (`.sea`), an application
+with the archive inside, of StuffIt or of Compact Pro, is opened as the
+archive it carries.
 
 The disk images in an archive go where they belong as any other image does,
 diskettes in the drives and hard disks on the bus. When there are more than fit

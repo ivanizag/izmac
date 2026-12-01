@@ -59,6 +59,10 @@
 #                   Nugget Linux 0.5 for the Macintosh Plus, its single
 #                   diskette and the two of its set with networking, from its
 #                   release on GitHub
+#   macminix.sea.hqx
+#                   MacMinix 1.5.10.7, MINIX 1.5 for the Macintosh, a
+#                   self-extracting Compact Pro archive in BinHex, from the
+#                   macminix/MacMinix repository on GitHub
 #   thinkpascal-1.dsk, thinkpascal-2.dsk
 #                   the first two of the four diskettes of THINK Pascal 4.0,
 #                   the application and its interfaces and libraries, out of
@@ -175,6 +179,8 @@ fetch linux-plus-set.dsk "$NUGGET/linux-plus-set.dsk" \
 	0eea8d7e897be606da064710ba3d56a5d86d7da7d3171f41de5f16661dad41be
 fetch linux-plus-set-2.dsk "$NUGGET/linux-plus-set-2.dsk" \
 	a3f7e4e1066c04ab02bd454f4aa3235f2fd3b61237c81ba86d710c1acee72c01
+fetch macminix.sea.hqx "https://raw.githubusercontent.com/macminix/MacMinix/12262051184fb2fe10ad0a2156546454e38a3e57/distrib/MacMinix_1.5.10.7.sea.hqx" \
+	e634e8e26ab43568fb45d07fda99d69fe0f63303ceb6a8855863c035ad697606
 
 MACPACK="$WORK/HD20SC.vhd"
 SUPPLEMENT="$WORK/Supplement.vhd"
@@ -378,7 +384,7 @@ for f in system6.dsk system6.img system7.img macplus.rom hddriver.img macpaint.d
 	macwrite.dsk multiplan.dsk basic.dsk hypercard.dsk resedit.sit bolo.sit \
 	loderunner.dsk darkcastle.dsk thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip \
 	asante-installer.hqx mactcp.dsk mactcp-ping.sea.bin telnet.sit.hqx macweb.hqx \
-	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk; do
+	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk macminix.sea.hqx; do
 	cp "$WORK/$f" "$OUT/$f"
 	chmod 644 "$OUT/$f"
 done
