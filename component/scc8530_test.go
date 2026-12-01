@@ -126,6 +126,42 @@ func TestTheVectorNamesTheChannel(t *testing.T) {
 }
 
 /*
+RR3 of channel A lists the interrupts waiting, and not the receiver settings
+written to the register 3. Channel B reads it as zero.
+*/
+func TestTheInterruptsPendingAreReadFromChannelA(t *testing.T) {
+	s := NewSCC8530(0)
+	enableExternalInterrupts(s, ChannelB)
+
+	// The receiver settings Linux writes, which must not read back
+	s.Write(ChannelB, control, 3)
+	s.Write(ChannelB, control, 0xc1)
+	s.Write(ChannelA, control, 3)
+	s.Write(ChannelA, control, 0xc1)
+
+	s.Write(ChannelA, control, 3)
+	if got := s.Read(ChannelA, control); got != 0 {
+		t.Errorf("RR3 reads $%02x with nothing pending", got)
+	}
+
+	s.SetDcd(ChannelB, true)
+	s.Write(ChannelA, control, 3)
+	if got := s.Read(ChannelA, control); got != rr3BExternalStatus {
+		t.Errorf("RR3 reads $%02x, wanted $%02x", got, rr3BExternalStatus)
+	}
+	s.Write(ChannelB, control, 3)
+	if got := s.Read(ChannelB, control); got != 0 {
+		t.Errorf("RR3 of channel B reads $%02x", got)
+	}
+
+	s.Write(ChannelB, control, wr0ResetExternalStatus)
+	s.Write(ChannelA, control, 3)
+	if got := s.Read(ChannelA, control); got != 0 {
+		t.Errorf("RR3 reads $%02x after the reset", got)
+	}
+}
+
+/*
 The transmitter. The printer port is written to by putting the byte on the
 data side of the channel, and the driver polls the transmit buffer empty bit
 of RR0 before every one of them.
