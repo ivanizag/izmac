@@ -135,6 +135,18 @@ const (
 	// wr4ParityEnable puts a parity bit on the wire after the data bits
 	wr4ParityEnable uint8 = 1 << 0
 
+	/*
+		The bits of RR3 on channel A, one per source of the chip that is
+		waiting for the processor. A handler that reads them, as Linux's
+		does, loops until they are all clear.
+	*/
+	rr3BExternalStatus uint8 = 1 << 0
+	rr3BTx             uint8 = 1 << 1
+	rr3BRx             uint8 = 1 << 2
+	rr3AExternalStatus uint8 = 1 << 3
+	rr3ATx             uint8 = 1 << 4
+	rr3ARx             uint8 = 1 << 5
+
 	// The vectors of RR2 on channel B, with the source on the bits 3 to 1
 	vectorBTxEmpty        uint8 = 0x0
 	vectorBExternalStatus uint8 = 0x2
@@ -208,6 +220,12 @@ func (s *SCC8530) Read(channel int, control bool) uint8 {
 		// Only channel B carries the vector the dispatch uses
 		if channel == ChannelB {
 			return s.vector()
+		}
+		return 0
+	case 3:
+		// Only channel A carries the pending interrupts of the chip
+		if channel == ChannelA {
+			return s.interruptsPending()
 		}
 		return 0
 	case 10:
@@ -464,6 +482,37 @@ func (s *SCC8530) vector() uint8 {
 		return vectorBTxEmpty
 	}
 	return vectorBExternalStatus
+}
+
+/*
+interruptsPending is RR3 of channel A, the interrupts of both channels that
+are waiting. The Macintosh ROM dispatches on the vector of RR2 instead and
+never reads it, but a handler that reads it and gets back the receiver
+settings of the register 3 written to it sees an interrupt that never goes
+away.
+*/
+func (s *SCC8530) interruptsPending() uint8 {
+	a, b := &s.channels[ChannelA], &s.channels[ChannelB]
+	var pending uint8
+	if b.extInterrupt {
+		pending |= rr3BExternalStatus
+	}
+	if b.txInterrupt {
+		pending |= rr3BTx
+	}
+	if b.sdlc.rxInterrupt || b.sdlc.specialInterrupt {
+		pending |= rr3BRx
+	}
+	if a.extInterrupt {
+		pending |= rr3AExternalStatus
+	}
+	if a.txInterrupt {
+		pending |= rr3ATx
+	}
+	if a.sdlc.rxInterrupt || a.sdlc.specialInterrupt {
+		pending |= rr3ARx
+	}
+	return pending
 }
 
 /*
