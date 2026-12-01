@@ -402,11 +402,35 @@ func (o *Operator) WaitUntil(seconds int, done func() bool) bool {
 	return done()
 }
 
-// WaitForApplication runs the machine until an application is running, by
-// its name, for as many seconds of the machine as given
+/*
+WaitForApplication runs the machine until an application is running, by its
+name, for as many seconds of the machine as given.
+
+It looks at the end of every second, but counts the application as running
+if its name was there in any frame of that second. Under System 7 the name is
+that of whichever application has the processor, and the Finder takes most
+of it in the background even with another in front: an application idling in
+front has its name there for a few frames in every second, which a look once
+a second can miss every time. Returning at the end of the second rather than
+on the frame keeps the time it returns at the same as a look once a second
+for a name that stays once it is there, which is what the rest of a launch,
+the Finder coming up, or the volume an application runs from, is given time
+by.
+*/
 func (o *Operator) WaitForApplication(name string, seconds int) error {
-	if !o.WaitUntil(seconds, func() bool { return o.m.CurrentApplication() == name }) {
-		return fmt.Errorf("%v was not running after %v seconds, %q is", name, seconds, o.m.CurrentApplication())
+	running := func() bool { return o.m.CurrentApplication() == name }
+	if running() {
+		return nil
 	}
-	return nil
+	for i := 0; i < seconds; i++ {
+		seen := false
+		for f := 0; f < framesPerSecond; f++ {
+			o.Run(1)
+			seen = seen || running()
+		}
+		if seen {
+			return nil
+		}
+	}
+	return fmt.Errorf("%v was not running after %v seconds, %q is", name, seconds, o.m.CurrentApplication())
 }
