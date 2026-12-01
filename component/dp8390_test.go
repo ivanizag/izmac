@@ -2,6 +2,7 @@ package component
 
 import (
 	"bytes"
+	"hash/crc32"
 	"testing"
 )
 
@@ -270,5 +271,88 @@ func TestAStoppedChipReceivesNothing(t *testing.T) {
 	d.ReceiveFrame(frameTo(testStation, 60))
 	if d.Read(dp8390ISR)&dp8390PacketReceived != 0 {
 		t.Error("a stopped chip took a frame")
+	}
+}
+
+/*
+Asante's driver tests the chip before it lets MacTCP have it: a frame of the
+adapter's address pattern and its own address, every byte of it followed by
+$FF, written in byte mode and sent in word mode and external loopback. The
+memory of the EN/SC is eight bits wide, so in word mode the frame is every
+other byte, 60 bytes, and 64 with the CRC; the FIFO register then reads the
+count of bytes received first, which is what the driver looks for.
+*/
+func TestAsantesLoopbackTestReadsTheCountFromTheFifo(t *testing.T) {
+	d, log := startedChip(t)
+	d.SetByteWideMemory(true)
+
+	pattern := []uint8{0, 1, 2, 3, 4, 5, 0x00, 0x00, 0x94, 0x49, 0x5a, 0x4d}
+	for b := uint8(0x0c); b < 0x3c; b++ {
+		pattern = append(pattern, b)
+	}
+	var memory []uint8
+	for _, b := range pattern {
+		memory = append(memory, b, 0xff)
+	}
+	remoteWrite(d, 0, memory)
+
+	d.Write(dp8390DCR, 0x43)
+	d.Write(dp8390RCR, 0x1f)
+	d.Write(dp8390TCR, 0x06)
+	d.Write(dp8390TPSR, 0)
+	d.Write(dp8390TBCR0, uint8(len(memory)))
+	d.Write(dp8390TBCR1, 0)
+	d.Write(dp8390CR, dp8390Start|dp8390TransmitPacket|dp8390RemoteAbort)
+
+	if len(log.frames) != 0 {
+		t.Error("a frame in loopback reached the network")
+	}
+	if d.Read(dp8390ISR)&dp8390PacketTransmitted == 0 {
+		t.Error("the transmission in loopback was not reported")
+	}
+	count := []uint8{d.Read(dp8390FIFO), d.Read(dp8390FIFO), d.Read(dp8390FIFO)}
+	if !bytes.Equal(count, []uint8{0x40, 0x00, 0x00}) {
+		t.Errorf("the FIFO reads % x first, wanted the count 40 00 00", count)
+	}
+}
+
+/*
+The FIFO after a loopback, as the datasheet draws it for a frame of 64 bytes
+with its CRC: the count low, high and high again at the locations 0 to 2,
+and the last byte and the four of the CRC after them.
+*/
+func TestTheFifoHoldsTheEndOfTheFrameAndTheCount(t *testing.T) {
+	d, _ := startedChip(t)
+	frame := frameTo(testStation, 60)
+	remoteWrite(d, 0, frame)
+
+	d.Write(dp8390TCR, 0x02)
+	d.Write(dp8390TBCR0, uint8(len(frame)))
+	d.Write(dp8390CR, dp8390Start|dp8390TransmitPacket|dp8390RemoteAbort)
+
+	checksum := crc32.ChecksumIEEE(frame)
+	wanted := []uint8{64, 0, 0, frame[59], uint8(checksum), uint8(checksum >> 8),
+		uint8(checksum >> 16), uint8(checksum >> 24)}
+	got := make([]uint8, 8)
+	for i := range got {
+		got[i] = d.Read(dp8390FIFO)
+	}
+	if !bytes.Equal(got, wanted) {
+		t.Errorf("the FIFO reads % x, wanted % x", got, wanted)
+	}
+}
+
+// A board with memory as wide as the chip's data path sends every byte in
+// word mode
+func TestWordModeOnWideMemorySendsEveryByte(t *testing.T) {
+	d, log := startedChip(t)
+	frame := frameTo([6]uint8{0xff, 0xff, 0xff, 0xff, 0xff, 0xff}, 60)
+	remoteWrite(d, 0, frame)
+
+	d.Write(dp8390DCR, 0x49)
+	d.Write(dp8390TBCR0, uint8(len(frame)))
+	d.Write(dp8390CR, dp8390Start|dp8390TransmitPacket|dp8390RemoteAbort)
+	if len(log.frames) != 1 || !bytes.Equal(log.frames[0], frame) {
+		t.Error("the frame did not go out whole")
 	}
 }
