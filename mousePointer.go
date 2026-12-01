@@ -1,6 +1,9 @@
 package izmac
 
-import "sync/atomic"
+import (
+	"fmt"
+	"sync/atomic"
+)
 
 /*
 The pointer of the machine put where the pointer of the host is, which the
@@ -47,6 +50,14 @@ alone.
 Nothing here asks what System is running, as nothing in clipboard.go does. The
 cursor task is in the ROM and these addresses are the ones every System that
 runs on the 128Kb ROM shares.
+
+What it does ask is whether it is a Macintosh System at all. Linux runs on the
+Plus too, with the interrupts unmasked and its own mouse driver and cursor,
+and with its kernel where the low memory globals were: the three writes here
+would go into the middle of it, and the pointer would not move. The low memory
+says which of the two it is, see macintoshLowMemory, and a machine that is not
+running one is switched to pushing the pointer, which is the one way its own
+driver can follow, with a word on the console to say why.
 */
 
 const (
@@ -63,6 +74,25 @@ const (
 	// the cursor is following the mouse at all
 	crsrNewAddress    = 0x08ce
 	crsrCoupleAddress = 0x08cf
+
+	/*
+		The globals that tell a Macintosh System from something else, from
+		the same file: where the ROM starts, and where the VIA, the two
+		sides of the SCC and the IWM are, which the drivers of the ROM
+		reach them through.
+	*/
+	romBaseGlobal = 0x02ae
+	viaGlobal     = 0x01d4
+	sccRdGlobal   = 0x01d8
+	sccWrGlobal   = 0x01dc
+	iwmGlobal     = 0x01e0
+
+	// The values they hold on every Macintosh Plus, from the memory map in
+	// memoryManager.go
+	globalVIA   = 0xefe1fe
+	globalSCCRd = 0x9ffff8
+	globalSCCWr = 0xbffff9
+	globalIWM   = 0xdfe1ff
 )
 
 /*
@@ -161,6 +191,14 @@ func (p *mousePointer) place(mm *memoryManager, interruptMask uint8) {
 		return
 	}
 
+	if !macintoshLowMemory(mm) {
+		p.setAbsolute(false)
+		fmt.Println("Mouse: the machine is not running a Macintosh System, " +
+			"so its pointer cannot be put where yours is. Switched to " +
+			"relative: click on the window to use the mouse.")
+		return
+	}
+
 	if mm.peekLong(rawMouseAddress) == uint32(wanted) {
 		return
 	}
@@ -168,6 +206,30 @@ func (p *mousePointer) place(mm *memoryManager, interruptMask uint8) {
 	mm.pokeLong(mTempAddress, uint32(wanted))
 	mm.pokeLong(rawMouseAddress, uint32(wanted))
 	mm.Poke(crsrNewAddress, mm.Peek(crsrCoupleAddress))
+}
+
+/*
+macintoshLowMemory tells whether the low memory is laid out by a Macintosh
+System, which is what makes the cursor task the one running the mouse and
+the addresses written here its globals.
+
+The globals looked at are the ones that are the same on every System and in
+every application: the ROM base and the addresses of the chips. Others are
+not. MemTop, for one, is the top of the partition of the application that
+has the processor under System 7, and not the end of the RAM.
+
+They are all in the first kilobyte, which on the 68000 is the table of the
+exception vectors. A Macintosh System only uses the vectors at the bottom of
+it and keeps its globals in the rest; Linux fills all of the 256 vectors with
+the addresses of its handlers, and nothing in there is ever the address of a
+chip.
+*/
+func macintoshLowMemory(mm *memoryManager) bool {
+	return mm.peekLong(romBaseGlobal) == romBase &&
+		mm.peekLong(viaGlobal) == globalVIA &&
+		mm.peekLong(sccRdGlobal) == globalSCCRd &&
+		mm.peekLong(sccWrGlobal) == globalSCCWr &&
+		mm.peekLong(iwmGlobal) == globalIWM
 }
 
 // interruptMaskOf returns the level the processor is refusing interrupts

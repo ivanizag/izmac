@@ -76,7 +76,9 @@ F10 menu is up.
 default, but not when izmac was started with `-mouse relative` or switched
 over on the F10 menu: then the machine has to be given the pointer with a
 click on the window, and **right click** or **Escape** gives it back. The
-title bar says which way round it is.
+title bar says which way round it is. A machine running something other than a
+Macintosh System, such as Linux, is switched over by itself, with a line on
+the console that says so.
 
 **Command-something does nothing.** Your own system took it before the
 machine saw it — Command-Q and Command-Tab on macOS, and whatever your window

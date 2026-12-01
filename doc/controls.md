@@ -35,6 +35,14 @@ pointers drift apart: the machine's is moved by the same amount as yours and
 not to the same place. Reach for it if something you are running wants to be
 pushed rather than pointed at; otherwise leave the mouse as it is.
 
+**Not on a Macintosh System, it switches by itself.** Writing the position
+only works while the ROM's cursor task is the one running the mouse. Linux on
+the Plus, [Nugget Linux](https://github.com/ActionRetro/nugget-linux) for one,
+has its own mouse driver and its own kernel where those low memory globals
+were. izmac tells the two apart by the low memory, and when it finds no
+Macintosh System there it writes nothing, switches to the captured mouse and
+says so on the console. Click on the window to use the mouse from then on.
+
 Opening the F10 menu gives your pointer back either way, since the menu needs
 a pointer to click with.
 
