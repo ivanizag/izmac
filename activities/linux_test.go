@@ -9,8 +9,9 @@ import (
 )
 
 /*
-linuxScreenshots is Nugget Linux started from its single diskette: the loader
-reading it and unpacking the kernel, the kernel starting, and a look around
+linuxScreenshots is Nugget Linux started from its single diskette: a
+recording of the loader reading it and unpacking the kernel, and of the
+kernel starting, and a look around
 the shell with Nugget's fetch, free, ps and ls. Nothing in it waits on the
 host, so the frames below are where each thing is on every run.
 */
@@ -24,15 +25,26 @@ func linuxScreenshots(t *testing.T) {
 	m := buildTestMac(t, config)
 	o := operator.New(m)
 
-	// The loader reading the diskette, then unpacking the kernel
-	runTo(m, 2500)
-	must(t, album.Screenshot(m, "loading"))
-	runTo(m, 5000)
-	must(t, album.Screenshot(m, "unpacking"))
+	// The start, from the loader to the last of the kernel's messages, before
+	// it clears the screen for the shell. Past the memory test, which leaves
+	// the screen black for 25 seconds. The loader reads the diskette for
+	// half a minute, recorded at five times the speed, and unpacks the kernel
+	// for most of another, at ten times; the kernel's messages, a dozen
+	// seconds of them, at their own speed.
+	runTo(m, 1530)
+	starting := Record(o, "")
+	recordTo := func(frame uint64, every uint64, delay int) {
+		for m.GetFrames() < frame {
+			m.RunFrames(every)
+			starting.Capture(delay)
+		}
+	}
+	recordTo(3480, 30, 10)
+	recordTo(6630, 60, 10)
+	recordTo(7230, 30, 10)
+	recordTo(7860, 6, 10)
+	must(t, album.SaveRecording(starting, "starting", 300))
 
-	// The kernel starting, and the shell
-	runTo(m, 7000)
-	must(t, album.Screenshot(m, "kernel"))
 	runTo(m, 9000)
 	must(t, album.Screenshot(m, "shell"))
 
