@@ -14,7 +14,19 @@ func newTestMousePointer(t *testing.T, absolute bool) (*mousePointer, *memoryMan
 	// as except while an application is drawing over it
 	mm.Poke(crsrCoupleAddress, 0xff)
 
+	layOutMacintoshLowMemory(mm)
+
 	return newMousePointer(absolute), mm
+}
+
+// layOutMacintoshLowMemory writes the globals the ROM sets up before it
+// unmasks the interrupts, which tell a Macintosh System from anything else
+func layOutMacintoshLowMemory(mm *memoryManager) {
+	mm.pokeLong(romBaseGlobal, romBase)
+	mm.pokeLong(viaGlobal, globalVIA)
+	mm.pokeLong(sccRdGlobal, globalSCCRd)
+	mm.pokeLong(sccWrGlobal, globalSCCWr)
+	mm.pokeLong(iwmGlobal, globalIWM)
 }
 
 // pointAt reads one of the packed points of the low memory
@@ -230,5 +242,49 @@ func TestNothingIsPlacedWhileTheOverlayIsOn(t *testing.T) {
 
 	if writes != 0 {
 		t.Errorf("placing the pointer on the overlay map wrote %v bytes", writes)
+	}
+}
+
+/*
+Linux runs on the Plus with the interrupts unmasked and its kernel where the
+low memory globals were, its exception vectors over the first kilobyte.
+Nothing is written into it, and the mouse is switched to being pushed, which
+the driver of Linux follows.
+*/
+func TestOutsideAMacintoshSystemTheMouseIsPushedInstead(t *testing.T) {
+	for _, global := range []uint32{romBaseGlobal, viaGlobal, sccRdGlobal, sccWrGlobal, iwmGlobal} {
+		p, mm := newTestMousePointer(t, true)
+		mm.pokeLong(global, 0x00005a10)
+		const kernel = 0x000f000f
+		mm.pokeLong(mTempAddress, kernel)
+		mm.pokeLong(rawMouseAddress, kernel)
+		mm.Poke(crsrNewAddress, 0)
+
+		p.put(100, 50)
+		p.place(mm, 0)
+
+		if mm.peekLong(mTempAddress) != kernel || mm.peekLong(rawMouseAddress) != kernel ||
+			mm.Peek(crsrNewAddress) != 0 {
+			t.Errorf("a position was written with $%04x not what a Macintosh System leaves there", global)
+		}
+		if p.isAbsolute() {
+			t.Errorf("with $%04x not what a Macintosh System leaves there, the pointer is still put", global)
+		}
+	}
+}
+
+/*
+While the interrupts are masked nothing is decided: the ROM lays out the low
+memory behind the mask, and Linux's loader runs behind it too.
+*/
+func TestTheMouseIsNotSwitchedWhileTheInterruptIsMasked(t *testing.T) {
+	p, mm := newTestMousePointer(t, true)
+	mm.pokeLong(romBaseGlobal, 0)
+
+	p.put(100, 50)
+	p.place(mm, viaInterruptLevel)
+
+	if !p.isAbsolute() {
+		t.Error("the mouse was switched with the interrupts masked")
 	}
 }
