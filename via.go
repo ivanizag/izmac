@@ -128,8 +128,11 @@ func (v *via) peek(address uint32) uint8 {
 		v.refreshPortBInputs()
 
 		// And this read is the mouse handler taking the quadrature that
-		// goes with the edge it was called for
-		v.mouse.quadratureRead()
+		// goes with the edge it was called for, for each axis whose
+		// edge has been handled
+		v.mouse.quadratureRead(
+			v.edgeHandled(component.ChannelA),
+			v.edgeHandled(component.ChannelB))
 	}
 
 	return v.mos.Read(reg)
@@ -222,6 +225,17 @@ func (v *via) refreshPortBInputs() {
 	}
 
 	v.mos.SetInputB(inputB)
+}
+
+/*
+edgeHandled tells if the last edge of a mouse axis has been taken by its
+handler, so that a read of the port is the read of the quadrature that goes
+with it. Either the interrupt has been answered, or the status of the channel
+has been read since the edge: the ROM reads the port before it resets the
+external status, and Linux after.
+*/
+func (v *via) edgeHandled(channel int) bool {
+	return !v.mm.scc.Pending(channel) || v.mm.scc.DcdSeen(channel)
 }
 
 // setMouseQuadrature takes the two lines of the mouse that arrive here

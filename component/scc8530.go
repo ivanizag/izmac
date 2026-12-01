@@ -56,6 +56,10 @@ type channel struct {
 	// when the handler resets the external status latches
 	extInterrupt bool
 
+	// dcdSeen is whether RR0 has been read since the carrier detect last
+	// moved, which is a handler having seen the edge it was called for
+	dcdSeen bool
+
 	// sink is what the bytes shifted out of this channel go to, or nil when
 	// there is nothing on the port. A byte still takes the time it would
 	// take either way.
@@ -213,6 +217,7 @@ func (s *SCC8530) Read(channel int, control bool) uint8 {
 
 	switch register {
 	case 0:
+		c.dcdSeen = true
 		return c.readStatus()
 	case 1:
 		return c.readTxStatus()
@@ -526,6 +531,7 @@ func (s *SCC8530) SetDcd(channel int, level bool) {
 		return
 	}
 	c.dcd = level
+	c.dcdSeen = false
 
 	if c.write[1]&wr1ExternalInterrupt != 0 && c.write[15]&wr15DcdInterrupt != 0 {
 		c.extInterrupt = true
@@ -553,6 +559,16 @@ a byte going out of the printer port is no reason to hold the Y axis still.
 */
 func (s *SCC8530) Pending(channel int) bool {
 	return s.channels[channel].extInterrupt
+}
+
+/*
+DcdSeen tells if RR0 of a channel has been read since its carrier detect last
+moved. A handler reads it to tell which way the line went, so it is what says
+that an edge of the mouse has been looked at, whether or not the interrupt has
+been answered yet.
+*/
+func (s *SCC8530) DcdSeen(channel int) bool {
+	return s.channels[channel].dcdSeen
 }
 
 // InterruptAsserted returns the state of the interrupt line, the level 2 of

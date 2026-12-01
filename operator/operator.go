@@ -92,6 +92,11 @@ time. The ROM scales what the mouse reports by how fast it moves, so one push
 does not land where it was aimed: it is pushed again from where it got to
 until it is there. It fails when the pointer stops short, which is what a
 place off the screen or a machine that is not reading its mouse does.
+
+Each push is half of the way left, rounded up. The ROM doubles a movement
+that is fast enough, so a push of the whole way goes twice as far and comes
+back by as much, for ever; half of it lands where it was aimed when it is
+doubled, and closes in when it is not.
 */
 func (o *Operator) MoveTo(h int, v int) error {
 	for try := 0; try < moveTries; try++ {
@@ -99,11 +104,20 @@ func (o *Operator) MoveTo(h int, v int) error {
 		if atH == h && atV == v {
 			return nil
 		}
-		o.m.MoveMouse(h-atH, v-atV)
+		o.m.MoveMouse(halfTheWay(h-atH), halfTheWay(v-atV))
 		o.Run(moveFrames)
 	}
 	atH, atV := o.m.PointerPosition()
 	return fmt.Errorf("the pointer stopped at %v,%v on the way to %v,%v", atH, atV, h, v)
+}
+
+// halfTheWay is half of a distance, rounded away from zero so that the last
+// pixel is still pushed
+func halfTheWay(distance int) int {
+	if distance < 0 {
+		return -halfTheWay(-distance)
+	}
+	return distance - distance/2
 }
 
 // Hold presses the button down and leaves it down, and Release lets it go:
