@@ -20,7 +20,7 @@ func readDirection(m *mouse, ticks int, horizontal bool) int {
 	var previous bool
 	if horizontal {
 		previous, _, _, _ = m.tick(true, true)
-		m.quadratureRead()
+		m.quadratureRead(true, true)
 	} else {
 		_, _, previous, _ = m.tick(true, true)
 	}
@@ -33,7 +33,7 @@ func readDirection(m *mouse, ticks int, horizontal bool) int {
 		} else {
 			_, _, interrupt, quadrature = m.tick(true, true)
 		}
-		m.quadratureRead()
+		m.quadratureRead(true, true)
 
 		if interrupt == previous {
 			continue
@@ -96,7 +96,7 @@ func TestAStillMouseDoesNotMoveTheLines(t *testing.T) {
 
 	x1, x2, y1, y2 := m.tick(true, true)
 	for i := 0; i < 20; i++ {
-		m.quadratureRead()
+		m.quadratureRead(true, true)
 		a, b, c, d := m.tick(true, true)
 		if a != x1 || b != x2 || c != y1 || d != y2 {
 			t.Fatal("the lines moved with no movement asked for")
@@ -118,7 +118,7 @@ func TestTheMovementIsPaidOutAStepAtATime(t *testing.T) {
 	}
 
 	for i := steps; i > 0; i-- {
-		m.quadratureRead()
+		m.quadratureRead(true, true)
 		m.tick(true, true)
 		if m.pendingX != i-1 {
 			t.Errorf("after a tick the movement waiting is %v, wanted %v",
@@ -126,7 +126,7 @@ func TestTheMovementIsPaidOutAStepAtATime(t *testing.T) {
 		}
 	}
 
-	m.quadratureRead()
+	m.quadratureRead(true, true)
 	m.tick(true, true)
 	if m.pendingX != 0 {
 		t.Error("the movement went past zero")
@@ -139,7 +139,7 @@ func TestTheTwoAxesAreIndependent(t *testing.T) {
 
 	before := m.phaseY
 	for i := 0; i < 10; i++ {
-		m.quadratureRead()
+		m.quadratureRead(true, true)
 		m.tick(true, true)
 	}
 	if m.phaseY != before {
@@ -198,7 +198,7 @@ func TestAPixelIsOneTransition(t *testing.T) {
 	previous, _, _, _ := m.tick(true, true)
 	transitions := 0
 	for i := 0; i < pixels*quadratureStepsPerPixel*2; i++ {
-		m.quadratureRead()
+		m.quadratureRead(true, true)
 		x1, _, _, _ := m.tick(true, true)
 		if x1 != previous {
 			transitions++
@@ -233,7 +233,7 @@ func TestMovementIsPostponedAndNotLostWhileHeld(t *testing.T) {
 
 	// Let go and it all comes out
 	for i := 0; i < waiting*2; i++ {
-		m.quadratureRead()
+		m.quadratureRead(true, true)
 		m.tick(true, true)
 	}
 	if m.pendingX != 0 {
@@ -270,7 +270,7 @@ func TestTheMouseReachesTheRightChannels(t *testing.T) {
 
 	m.move(4, 0)
 	for i := 0; i < 8; i++ {
-		m.quadratureRead()
+		m.quadratureRead(true, true)
 		x1, _, y1, _ = m.tick(true, true)
 		s.SetDcd(component.ChannelA, !x1)
 		s.SetDcd(component.ChannelB, !y1)
@@ -281,5 +281,43 @@ func TestTheMouseReachesTheRightChannels(t *testing.T) {
 	}
 	if s.Pending(component.ChannelB) {
 		t.Error("moving along x interrupted on the channel B")
+	}
+}
+
+/*
+A read of the port frees only the axes whose interrupt has been answered.
+Linux answers both channels in one pass and reads the port for each, and the
+read for the y axis must not free an edge of the x axis that is still
+waiting: the x axis would step before its own handler read the quadrature,
+and the direction would come out backwards.
+*/
+func TestAReadForOneAxisDoesNotFreeTheOther(t *testing.T) {
+	m := newMouse()
+	m.move(-5, 0)
+
+	// Step until the x axis makes an edge and is held for it
+	for i := 0; i < 4 && !m.edgeX; i++ {
+		m.tick(true, true)
+	}
+	if !m.edgeX {
+		t.Fatal("the x axis made no edge")
+	}
+	phase := m.phaseX
+
+	// The handler of the y axis reads the port while the x interrupt is
+	// still waiting
+	m.quadratureRead(false, true)
+	for i := 0; i < 4; i++ {
+		m.tick(true, true)
+	}
+	if m.phaseX != phase {
+		t.Error("the x axis moved before its own interrupt was read")
+	}
+
+	// Its own handler answers the interrupt and reads the port
+	m.quadratureRead(true, true)
+	m.tick(true, true)
+	if m.phaseX == phase {
+		t.Error("the x axis did not move once its interrupt was read")
 	}
 }

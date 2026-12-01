@@ -134,11 +134,24 @@ func (m *mouse) tick(canStepX bool, canStepY bool) (x1 bool, x2 bool, y1 bool, y
 /*
 quadratureRead says the processor has read the port the quadrature lines are
 on, which is the mouse handler taking the level that goes with the edge it
-was called for. The axes are free to move again after it.
+was called for. An axis is free to move again after it, but only if its own
+handler had already looked at its edge when the port was read.
+
+The ROM answers one channel per interrupt, so any read of the port is the
+handler of the axis that moved. Linux answers both channels in the same pass
+and reads the port once for each: the read for the y axis came while the
+next edge of the x axis was still waiting, freed it, and the x axis then took
+a step between its handler resetting the latch and reading the port. The
+quadrature it read had moved under the edge, and the pointer went the other
+way whenever it moved on both axes at once.
 */
-func (m *mouse) quadratureRead() {
-	m.edgeX = false
-	m.edgeY = false
+func (m *mouse) quadratureRead(answeredX bool, answeredY bool) {
+	if answeredX {
+		m.edgeX = false
+	}
+	if answeredY {
+		m.edgeY = false
+	}
 }
 
 /*
