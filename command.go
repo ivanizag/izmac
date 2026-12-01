@@ -189,6 +189,10 @@ func (m *Mac) Close() error {
 		m.udp.Close()
 		m.udp = nil
 	}
+	if m.ethernet != nil {
+		errs = append(errs, m.ethernet.Close())
+		m.ethernet = nil
+	}
 	if err := m.FlushDiskettes(); err != nil {
 		errs = append(errs, fmt.Errorf("floppy: %w", err))
 	}

@@ -26,10 +26,10 @@ target holding the phase.
 type Bus struct {
 	// targets holds the devices by their id. The initiator keeps the id 7
 	// for itself, so a bus takes seven of them.
-	targets [TargetCount]*Disk
+	targets [TargetCount]target
 
 	// selected is the target holding the bus, nil while it is free
-	selected *Disk
+	selected target
 
 	outputData uint8
 	inputData  uint8
@@ -98,16 +98,42 @@ func NewBus() *Bus {
 	return &Bus{}
 }
 
-// Attach puts a disk on the bus at its own id
-func (s *Bus) Attach(d *Disk) {
-	if int(d.id) < len(s.targets) {
-		s.targets[d.id] = d
+/*
+target is a device on the bus as the bus sees it. The target owns the phase,
+because that is how SCSI works: the initiator asks for a byte and the target
+decides what comes next.
+*/
+type target interface {
+	// targetId is the id the device answers a selection to
+	targetId() uint8
+
+	// currentPhase is the phase the device is holding the bus in, bus free
+	// once it has let go
+	currentPhase() phase
+
+	// startSelection is the device being selected, and busReset the bus
+	// being reset under it
+	startSelection()
+	busReset()
+
+	// putByte takes a byte from the initiator, getByte hands one over and
+	// takes the handshake, and peekByte shows the byte on offer without it
+	putByte(value uint8)
+	getByte() uint8
+	peekByte() uint8
+}
+
+// Attach puts a device on the bus at its own id
+func (s *Bus) Attach(d target) {
+	if id := int(d.targetId()); id < len(s.targets) {
+		s.targets[id] = d
 	}
 }
 
 /*
 Attachment describes a disk on the bus, for a caller that wants to say what
-is there without being handed the disk itself.
+is there without being handed the disk itself. Devices that are not disks are
+not described.
 */
 type Attachment struct {
 	Id     int
@@ -115,12 +141,14 @@ type Attachment struct {
 	Blocks uint32
 }
 
-// Attached describes the disks on the bus, in the order of their ids
+// Attached describes the disks on the bus, in the order of their ids. The
+// other devices are left out.
 func (s *Bus) Attached() []Attachment {
 	attached := make([]Attachment, 0, len(s.targets))
 
-	for id, d := range s.targets {
-		if d == nil {
+	for id, t := range s.targets {
+		d, isDisk := t.(*Disk)
+		if !isDisk {
 			continue
 		}
 		attached = append(attached, Attachment{
@@ -138,7 +166,7 @@ func (s *Bus) currentPhase() phase {
 	if s.selected == nil {
 		return phaseBusFree
 	}
-	return s.selected.phase
+	return s.selected.currentPhase()
 }
 
 // registerOf returns the register an address reaches
@@ -256,7 +284,7 @@ func (s *Bus) writeInitiatorCommand(value uint8) {
 		and the driver gives up and resets the bus.
 	*/
 	if value&icrAssertAck != 0 && previous&icrAssertAck == 0 && s.selected != nil {
-		switch s.selected.phase {
+		switch s.selected.currentPhase() {
 		case phaseCommand, phaseDataOut:
 			s.selected.putByte(s.outputData)
 		case phaseDataIn, phaseStatus, phaseMessageIn:
@@ -269,7 +297,7 @@ func (s *Bus) writeInitiatorCommand(value uint8) {
 
 // releaseIfFree lets go of a target that has finished with the bus
 func (s *Bus) releaseIfFree() {
-	if s.selected != nil && s.selected.phase == phaseBusFree {
+	if s.selected != nil && s.selected.currentPhase() == phaseBusFree {
 		s.selected = nil
 	}
 }
@@ -297,7 +325,7 @@ func (s *Bus) trySelect() {
 	// what is left after taking the initiator out names the device wanted
 	wanted := s.outputData &^ (1 << initiatorId)
 	for _, t := range s.targets {
-		if t != nil && wanted&(1<<t.id) != 0 {
+		if t != nil && wanted&(1<<t.targetId()) != 0 {
 			s.selected = t
 			t.startSelection()
 			return
@@ -313,27 +341,10 @@ func (s *Bus) readData(dack bool) uint8 {
 	}
 	if !dack {
 		// Reading without the handshake peeks at what the target offers
-		return s.peekByte()
+		return s.selected.peekByte()
 	}
 
 	return s.selected.getByte()
-}
-
-// peekByte looks at the byte the target has ready without taking it
-func (s *Bus) peekByte() uint8 {
-	t := s.selected
-
-	switch t.phase {
-	case phaseDataIn:
-		if t.index < len(t.data) {
-			return t.data[t.index]
-		}
-	case phaseStatus:
-		return t.status
-	case phaseMessageIn:
-		return t.message
-	}
-	return 0
 }
 
 /*

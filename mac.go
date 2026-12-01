@@ -41,6 +41,9 @@ type Mac struct {
 	// printer is nil when there is nothing on either serial port
 	printer *printer
 
+	// ethernet is the network the EN/SC is on, nil without one
+	ethernet ethernetNetwork
+
 	// localTalk is the printer port joined to a LocalTalk network, nil
 	// with AppleTalk off, and udp the transport to the LocalTalk of the
 	// local network when that is the network
@@ -256,6 +259,12 @@ func newMac(config *Configuration, r *storage.Rom, disks []storage.BlockDisk,
 
 		if config.Share != "" {
 			m.fileServer = shareFolder(network, config.Share, config.ShareName, start)
+		}
+	}
+
+	if config.Ethernet != "" {
+		if err := m.attachEthernet(config); err != nil {
+			return nil, err
 		}
 	}
 

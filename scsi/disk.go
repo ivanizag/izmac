@@ -137,6 +137,29 @@ func NewDisk(id uint8, disk storage.BlockDisk, trace bool) *Disk {
 	}
 }
 
+func (t *Disk) targetId() uint8 {
+	return t.id
+}
+
+func (t *Disk) currentPhase() phase {
+	return t.phase
+}
+
+// peekByte looks at the byte the disk has ready without taking it
+func (t *Disk) peekByte() uint8 {
+	switch t.phase {
+	case phaseDataIn:
+		if t.index < len(t.data) {
+			return t.data[t.index]
+		}
+	case phaseStatus:
+		return t.status
+	case phaseMessageIn:
+		return t.message
+	}
+	return 0
+}
+
 // busReset takes a device back to where it was at power on, which is what a
 // reset of the bus does to it
 func (t *Disk) busReset() {

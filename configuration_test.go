@@ -666,3 +666,43 @@ func TestTheStartTimeIsTaken(t *testing.T) {
 		t.Error("a clock reading the host was given a start time")
 	}
 }
+
+func TestTheEthernetOption(t *testing.T) {
+	for _, c := range []struct {
+		network  string
+		accepted bool
+	}{
+		{"", true},
+		{"nat", true},
+		{"tap", false},
+		{"yes", false},
+	} {
+		config := NewConfiguration()
+		args := []string{"-rom", "rom.bin"}
+		if c.network != "" {
+			args = append(args, "-ethernet", c.network)
+		}
+		err := config.ParseFlags("izmac", args, io.Discard)
+
+		if c.accepted && err != nil {
+			t.Errorf("the Ethernet network %q was rejected: %v", c.network, err)
+		}
+		if !c.accepted && err == nil {
+			t.Errorf("the Ethernet network %q was accepted", c.network)
+		}
+	}
+}
+
+// The adapter takes an id of the bus, which leaves six for the disks
+func TestTheEthernetAdapterTakesAnIdOfTheBus(t *testing.T) {
+	config := NewConfiguration()
+	config.RomFile = "rom.bin"
+	config.Ethernet = EthernetNAT
+	for i := 0; i < scsi.TargetCount; i++ {
+		config.DiskFiles = append(config.DiskFiles, "disk.img")
+	}
+	err := config.Validate()
+	if err == nil || !strings.Contains(err.Error(), "Ethernet") {
+		t.Errorf("seven disks and the adapter gave %v", err)
+	}
+}
