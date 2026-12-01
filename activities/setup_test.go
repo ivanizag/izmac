@@ -72,6 +72,21 @@ const (
 
 	// The CD of MPW 3.0 and 3.1, a zip of its image, as it was downloaded
 	testMPWArchive = testImages + "/mpw3-cdrom.zip"
+
+	// The network on Mac OS, as they were downloaded: Asante's installer
+	// with the driver of the EN/SC, MacTCP, MacTCP Ping, NCSA Telnet and
+	// MacWeb
+	testAsanteInstaller = testImages + "/asante-installer.hqx"
+	testMacTCPDiskette  = testImages + "/mactcp.dsk"
+	testMacTCPPing      = testImages + "/mactcp-ping.sea.bin"
+	testTelnetArchive   = testImages + "/telnet.sit.hqx"
+	testMacWebArchive   = testImages + "/macweb.hqx"
+
+	// Nugget Linux, its single diskette and the two of its set with
+	// networking and the desktop, as they were downloaded
+	testNuggetDiskette = testImages + "/linux-plus.dsk"
+	testNuggetSetOne   = testImages + "/linux-plus-set.dsk"
+	testNuggetSetTwo   = testImages + "/linux-plus-set-2.dsk"
 )
 
 /*

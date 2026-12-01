@@ -158,6 +158,53 @@ with the File Sharing of 1991, and the other connects to it from the Chooser
 and copies a folder into it. Two izmacs on your computer, joined by the
 emulated network.
 
+### [Putting a Macintosh Plus on Ethernet](mactcp.md)
+
+<a href="mactcp.md"><img src="images/mactcp/pinged.png" width="320" alt="MacTCP Ping"></a>
+
+An Asante EN/SC on the SCSI port, its driver installed, MacTCP 2.0.6 set up
+by hand for izmac's network, and the router pinged: the Plus on TCP/IP, the
+way the early nineties put it there.
+
+### [Talking to another computer with NCSA Telnet](telnet.md)
+
+<a href="telnet.md"><img src="images/telnet/chat.png" width="320" alt="NCSA Telnet"></a>
+
+NCSA Telnet connecting the Plus to your computer, where netcat listens, and a
+conversation typed a line at a time at both ends.
+
+### [The early Web with MacWeb](macweb.md)
+
+<a href="macweb.md"><img src="images/macweb/page.png" width="320" alt="MacWeb"></a>
+
+A small site served from your computer and read with MacWeb 0.98a, of 1994,
+the browser that fitted a Plus: the page, a link followed, and back.
+
+## Beyond its time
+
+What the Plus does today, with software its makers never imagined for it.
+
+### [Linux on a Macintosh Plus](linux.md)
+
+<a href="linux.md"><img src="images/linux/fetch.png" width="320" alt="Nugget Linux"></a>
+
+Nugget Linux started from a single diskette: its loader unpacking a kernel of
+2026 into four megabytes, and a look around its shell.
+
+### [The Nugget desktop](nugget-desktop.md)
+
+<a href="nugget-desktop.md"><img src="images/nugget-desktop/apps-menu.png" width="320" alt="The Nugget desktop"></a>
+
+The desktop of the second diskette of Nugget Linux: menus, windows and a
+mouse, a terminal, a system monitor and a game, on a 68000.
+
+### [Linux on the Internet](linux-network.md)
+
+<a href="linux-network.md"><img src="images/linux-network/wget.png" width="320" alt="wget on the Plus"></a>
+
+The two diskettes of Nugget Linux with the EN/SC: the network brought up with
+one command, and your computer reached with ping, wget and nc.
+
 ## Play
 
 ### [Lode Runner](lode-runner.md)

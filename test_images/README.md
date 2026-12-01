@@ -33,6 +33,13 @@ so that the pictures it shows are what the reader will see:
 | `darkcastle.dsk` | 800K | Dark Castle 1.2, which starts the game with no Finder |
 | `mpw3-cdrom.zip` | 5.6M | The CD of MPW 3.0 and 3.1, of 1989, a zip of its image as the Macintosh Repository keeps it, which izmac opens as it is |
 | `thinkpascal-1.dsk`, `thinkpascal-2.dsk` | 800K each | The first two of the four diskettes of THINK Pascal 4.0: the application, and the archive of its interfaces and libraries |
+| `asante-installer.hqx` | 637K | Asante's EtherTalk Installer 5.2.9, with the driver of the EN/SC, the disk image of its diskette in StuffIt in BinHex, which izmac opens as the diskette |
+| `mactcp.dsk` | 800K | MacTCP 2.0.6, the control panel, on a diskette of its own |
+| `mactcp-ping.sea.bin` | 42K | MacTCP Ping 2.0.2, a self-extracting archive in MacBinary |
+| `telnet.sit.hqx` | 168K | NCSA Telnet 2.6, in StuffIt in BinHex, which izmac opens as a diskette with its files |
+| `macweb.hqx` | 244K | MacWeb 0.98a, the browser of EINet, in BinHex |
+| `linux-plus.dsk` | 800K | Nugget Linux 0.5, its single diskette, which starts a shell |
+| `linux-plus-set.dsk`, `linux-plus-set-2.dsk` | 800K each | Nugget Linux 0.5, the two diskettes of its set with networking and the desktop |
 
 The System 6 hard disk is bare and the System 7 one partitioned on purpose,
 so that both ways a disk reaches the bus are tested. System 7 does not fit on
@@ -51,8 +58,11 @@ supplement disk and the diskettes of the
 [MacPack](https://archive.org/details/macpack), a pack of software for the
 Macintosh Plus core of MiSTer. The software of the activities comes from the
 Internet Archive too, its Macintosh software and its copy of the Tucows
-archive, but for THINK Pascal, which comes from WinWorld, and MPW, which comes
-from the Macintosh Repository. The downloads, about 490 MB, are kept in
+archive, but for THINK Pascal, which comes from WinWorld, MPW, MacTCP, MacTCP
+Ping and NCSA Telnet, which come from the Macintosh Repository, Asante's
+driver, from VintageApple, and Nugget Linux, from its release on GitHub. The
+Macintosh Repository lets a guest download a file every ten minutes, and
+`build.sh` waits as long between them. The downloads, about 495 MB, are kept in
 `~/.cache/izmac-test-images` and checked against the SHA-256 they had when the
 images were made. Then each image is started once, in place:
 

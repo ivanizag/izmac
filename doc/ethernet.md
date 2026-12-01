@@ -87,12 +87,17 @@ for System 6.0.7 and later. A BinHex file of a StuffIt archive, it needs
 `unar` to be opened; the disk image inside, `EtherTalk Installer.5.2.9.image`,
 goes in a drive as it is.
 
-1. Start the machine with the adapter on:
+1. Start the machine with the adapter on, and AppleTalk on as well:
 
    ```bash
-   izmac -ram 4096 -ethernet nat System.img
+   izmac -ram 4096 -ethernet nat -appletalk local System.img
    ```
 
+   The control panel of MacTCP takes for granted that AppleTalk is on, even
+   for the Ethernet: it reads AppleTalk's variables without looking whether
+   AppleTalk has any, and with it off the Finder can stop with an address
+   error when the panel is closed, as it would on a real Plus. Once MacTCP is
+   set up, it runs without AppleTalk.
 2. Run the **Installer** on the disk. The Easy Install refuses on a System 7
    that has a later AppleTalk than the one on the disk; choose **Customize**
    and **Asanté EN/SC software only**, which puts in the driver and leaves

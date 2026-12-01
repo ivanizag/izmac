@@ -45,6 +45,12 @@ func TestActivityScreenshots(t *testing.T) {
 	t.Run("dark-castle", darkCastleScreenshots)
 	t.Run("think-pascal", thinkPascalScreenshots)
 	t.Run("mpw", mpwScreenshots)
+	t.Run("mactcp", macTCPScreenshots)
+	t.Run("telnet", telnetScreenshots)
+	t.Run("macweb", macWebScreenshots)
+	t.Run("linux", linuxScreenshots)
+	t.Run("linux-network", linuxNetworkScreenshots)
+	t.Run("nugget-desktop", nuggetDesktopScreenshots)
 }
 
 /*

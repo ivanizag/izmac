@@ -42,6 +42,23 @@
 #   loderunner.dsk  Lode Runner, and darkcastle.dsk Dark Castle 1.2
 #   mpw3-cdrom.zip  the CD of MPW 3.0 and 3.1, as the Macintosh Repository
 #                   keeps it, a zip of its image, which izmac opens as it is
+#   asante-installer.hqx
+#                   Asante's EtherTalk Installer 5.2.9, with the driver of the
+#                   EN/SC, a BinHex of a StuffIt archive of its disk image,
+#                   from VintageApple
+#   mactcp.dsk      MacTCP 2.0.6, the control panel on an 800K diskette, from
+#                   the Macintosh Repository
+#   mactcp-ping.sea.bin
+#                   MacTCP Ping 2.0.2, a self-extracting archive in MacBinary,
+#                   from the Macintosh Repository
+#   telnet.sit.hqx  NCSA Telnet 2.6, in StuffIt in BinHex, from the Macintosh
+#                   Repository
+#   macweb.hqx      MacWeb 0.98a, the browser, in BinHex, from the copy of
+#                   evolt.org's archive of browsers on the Internet Archive
+#   linux-plus.dsk, linux-plus-set.dsk, linux-plus-set-2.dsk
+#                   Nugget Linux 0.5 for the Macintosh Plus, its single
+#                   diskette and the two of its set with networking, from its
+#                   release on GitHub
 #   thinkpascal-1.dsk, thinkpascal-2.dsk
 #                   the first two of the four diskettes of THINK Pascal 4.0,
 #                   the application and its interfaces and libraries, out of
@@ -89,9 +106,16 @@ fetch() {
 
 # fetch_repository <name> <id> <sha256>: a file of the Macintosh Repository,
 # which gives it only to the form of its download page, with the token the
-# page carries; then as fetch
+# page carries; then as fetch. The repository lets a guest download one file
+# every ten minutes, so a second download waits out the first.
+REPOSITORY_DOWNLOADED=
 fetch_repository() {
 	if [ ! -f "$CACHE/$1" ]; then
+		if [ -n "$REPOSITORY_DOWNLOADED" ]; then
+			echo "Waiting ten minutes, as the Macintosh Repository asks between downloads"
+			sleep 610
+		fi
+		REPOSITORY_DOWNLOADED=1
 		echo "Downloading $1 from the Macintosh Repository"
 		page="https://www.macintoshrepository.org/download.php?id=$2"
 		token=$(curl -fsL -c "$WORK/cookies" "$page" |
@@ -134,6 +158,23 @@ fetch ThinkPascal40.7z "https://winworldpc.com/download/3295d3eb-1e78-11ec-ad33-
 	51faeb5c80e1b949d373039686e48a2e8d3eb716a5d4385f5a67ae96c1ba9584
 fetch_repository mpw3-cdrom.zip 2185 \
 	1c12702f45e345679a2133cc0e22917c46107be9a27137ded6e26fce94d6feba
+fetch asante-installer.hqx "https://vintageapple.org/macdrivers/nic/asant-installer-529.hqx" \
+	cc5a3234eaa1a5e36d32f8a99fc17de58a39d4d8e349ad468256974ac25be119
+fetch_repository mactcp.dsk 24908 \
+	320f894750ee7cd7c56ecdbb591ba98cb9e205155826240547ff61bc66f74d4d
+fetch_repository mactcp-ping.sea.bin 41352 \
+	ea8aad8e439c729b0a69d256c09d35eed97739de13d09a98356f0656f7a1cb0f
+fetch_repository telnet.sit.hqx 138 \
+	e91c4dd0a550a0e189436e85639c99048fcae0d8a7996a43696a4779df448f59
+fetch macweb.hqx "$ARCHIVE/macweb-evolt_browsers/0.98a/MacWeb_0_98a.hqx" \
+	48a2fd6ee199b17a5aeeca9f8c24884d50ab92b6599e6f8e48ba16501ae1693d
+NUGGET=https://github.com/ActionRetro/nugget-linux/releases/download/v0.5
+fetch linux-plus.dsk "$NUGGET/linux-plus.dsk" \
+	2aea182c06317242ecf244b7e2aa9752f9e06e3d456a35851d21e837776572d7
+fetch linux-plus-set.dsk "$NUGGET/linux-plus-set.dsk" \
+	0eea8d7e897be606da064710ba3d56a5d86d7da7d3171f41de5f16661dad41be
+fetch linux-plus-set-2.dsk "$NUGGET/linux-plus-set-2.dsk" \
+	a3f7e4e1066c04ab02bd454f4aa3235f2fd3b61237c81ba86d710c1acee72c01
 
 MACPACK="$WORK/HD20SC.vhd"
 SUPPLEMENT="$WORK/Supplement.vhd"
@@ -335,7 +376,9 @@ head -c 65536 "$CACHE/HD20SC.vhd" >"$WORK/hddriver.img"
 for f in system6.dsk system6.img system7.img macplus.rom hddriver.img macpaint.dsk teachtext.bin \
 	system41.dsk system-tools.dsk utilities-1.dsk utilities-2.dsk printing-tools.dsk \
 	macwrite.dsk multiplan.dsk basic.dsk hypercard.dsk resedit.sit bolo.sit \
-	loderunner.dsk darkcastle.dsk thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip; do
+	loderunner.dsk darkcastle.dsk thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip \
+	asante-installer.hqx mactcp.dsk mactcp-ping.sea.bin telnet.sit.hqx macweb.hqx \
+	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk; do
 	cp "$WORK/$f" "$OUT/$f"
 	chmod 644 "$OUT/$f"
 done
