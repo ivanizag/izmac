@@ -157,6 +157,9 @@ func (u *Unwrapper) Unwrap(name string, data []uint8) ([]File, error) {
 func (u *Unwrapper) unwrap(file File, depth int, total *int64) ([]File, error) {
 	head := file.Data[:min(len(file.Data), HeadSize)]
 	format := u.Identify(file.Name, head, int64(len(file.Data)))
+	if format == "" && isCompactProExtractor(file) {
+		format = formatCompactPro
+	}
 
 	if format == "" {
 		*total += int64(len(file.Data))

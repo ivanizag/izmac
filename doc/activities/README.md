@@ -140,6 +140,14 @@ installed from its four diskettes, and the Macintosh started from it.
 A StuffIt archive as it was uploaded decades ago, given to izmac as it
 is: Bolo, the tank game of the AppleTalk networks of universities.
 
+### [MINIX on the Macintosh](minix.md)
+
+<a href="minix.md"><img src="images/minix/ps.png" width="320" alt="MINIX"></a>
+
+Andrew Tanenbaum's MINIX, the Unix of the universities, running as an
+application of System 6: a look around as root, and a program in C written,
+compiled and run.
+
 ## Networks
 
 ### [Your computer as a file server](file-server.md)

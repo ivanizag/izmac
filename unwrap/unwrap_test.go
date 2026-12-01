@@ -421,6 +421,26 @@ func TestTheArchiversLeftToUnarAreRecognised(t *testing.T) {
 	}
 }
 
+func TestACompactProArchiveThatUnpacksItselfIsRecognised(t *testing.T) {
+	archive := File{Name: "Game.sea", Data: []uint8{1, 1, 0x11, 0x7c, 0, 0, 0, 0, 0, 0}}
+	copy(archive.Type[:], "APPL")
+	copy(archive.Creator[:], "EXTR")
+
+	u := NewUnwrapper()
+	u.lookPath = func(string) (string, error) { return "", errors.New("not found") }
+	if _, err := u.unwrap(archive, 0, new(int64)); err == nil ||
+		!strings.Contains(err.Error(), "a Compact Pro archive") {
+		t.Errorf("a Compact Pro extractor gave %v", err)
+	}
+
+	// Any other application stays as it is
+	copy(archive.Creator[:], "GAME")
+	files, err := u.unwrap(archive, 0, new(int64))
+	if err != nil || len(files) != 1 {
+		t.Errorf("an application was taken for an archive: %v", err)
+	}
+}
+
 func TestAnArchiveForUnarSaysSoWhenItIsMissing(t *testing.T) {
 	archive := make([]uint8, 100)
 	copy(archive, "StuffIt (c)1997-")

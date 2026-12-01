@@ -33,6 +33,7 @@ func TestActivityScreenshots(t *testing.T) {
 	t.Run("floppies", floppiesScreenshots)
 	t.Run("file-server", fileServerScreenshots)
 	t.Run("archives", archivesScreenshots)
+	t.Run("minix", minixScreenshots)
 	t.Run("macwrite", macWriteScreenshots)
 	t.Run("spreadsheet", spreadsheetScreenshots)
 	t.Run("basic", basicScreenshots)

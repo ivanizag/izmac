@@ -87,6 +87,10 @@ const (
 	testNuggetDiskette = testImages + "/linux-plus.dsk"
 	testNuggetSetOne   = testImages + "/linux-plus-set.dsk"
 	testNuggetSetTwo   = testImages + "/linux-plus-set-2.dsk"
+
+	// MacMinix, MINIX for the Macintosh, as it was downloaded: a
+	// self-extracting Compact Pro archive in BinHex
+	testMacMinixArchive = testImages + "/macminix.sea.hqx"
 )
 
 /*

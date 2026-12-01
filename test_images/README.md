@@ -40,6 +40,7 @@ so that the pictures it shows are what the reader will see:
 | `macweb.hqx` | 244K | MacWeb 0.98a, the browser of EINet, in BinHex |
 | `linux-plus.dsk` | 800K | Nugget Linux 0.5, its single diskette, which starts a shell |
 | `linux-plus-set.dsk`, `linux-plus-set-2.dsk` | 800K each | Nugget Linux 0.5, the two diskettes of its set with networking and the desktop |
+| `macminix.sea.hqx` | 5.2M | MacMinix 1.5.10.7, MINIX 1.5 for the Macintosh, a self-extracting Compact Pro archive in BinHex, which izmac unpacks onto a disk of its own |
 
 The System 6 hard disk is bare and the System 7 one partitioned on purpose,
 so that both ways a disk reaches the bus are tested. System 7 does not fit on

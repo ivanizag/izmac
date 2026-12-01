@@ -55,12 +55,26 @@ func identifyForUnar(name string, head []uint8) string {
 
 	switch strings.ToLower(path.Ext(name)) {
 	case ".cpt":
-		return "Compact Pro"
+		return formatCompactPro
 	case ".sitx":
 		return "StuffIt X"
 	}
 
 	return ""
+}
+
+// formatCompactPro is the name of the archives of Compact Pro
+const formatCompactPro = "Compact Pro"
+
+/*
+isCompactProExtractor recognises a Compact Pro archive that unpacks itself: an
+application of Compact Pro's extractor, creator EXTR, with the archive in its
+data fork, which starts as every Compact Pro archive does, with a 1. A
+StuffIt one needs nothing of the kind, as its data fork says StuffIt.
+*/
+func isCompactProExtractor(f File) bool {
+	return string(f.Type[:]) == "APPL" && string(f.Creator[:]) == "EXTR" &&
+		len(f.Data) > 8 && f.Data[0] == 1
 }
 
 /*
@@ -109,6 +123,9 @@ func (u *Unwrapper) openWithUnar(format string, file File) ([]File, error) {
 	name := SafeName(file.Name)
 	if name == "" {
 		name = "archive"
+	}
+	if format == formatCompactPro && strings.ToLower(path.Ext(name)) != ".cpt" {
+		name += ".cpt"
 	}
 	archive := filepath.Join(work, name)
 	if err := os.WriteFile(archive, file.Data, 0o600); err != nil {
