@@ -10,7 +10,8 @@ import (
 /*
 minixScreenshots is MacMinix, MINIX 1.5 for the Macintosh, started from System
 6 with the archive it is published in, which izmac unpacks onto a disk of its
-own: MacBoot launched and MINIX booting to its login, Option made Control in
+own: MacBoot launched and MINIX booting to its login, its About box, Option
+made Control in
 its configuration and MINIX started again, a look around as root,
 a program in C written, compiled and run, and back to the Finder.
 */
@@ -57,6 +58,13 @@ func minixScreenshots(t *testing.T) {
 	m.RunFrames(900)
 	must(t, o.DoubleClickAt(185, 126))
 	m.RunFrames(1500)
+
+	// About MacMINIX, in the Apple menu
+	must(t, o.ChooseFromMenu(23, 28))
+	m.RunFrames(300)
+	must(t, album.Screenshot(m, "about"))
+	must(t, o.ClickAt(235, 299))
+	m.RunFrames(120)
 
 	// root, with the password of the manual
 	must(t, o.TypeString("root\n"))

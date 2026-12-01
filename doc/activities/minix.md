@@ -68,23 +68,30 @@ look around, and writes, compiles and runs a program in C.
 
    ![MINIX booting](images/minix/booting.gif)
 
+4. **Choose *About MacMINIX…* from the Apple menu.** MINIX was the book's
+   before it was anything else: the box sends you to Tanenbaum's
+   *Operating Systems: Design and Implementation*, which printed its source
+   code. Click OK.
+
+   ![About MacMINIX](images/minix/about.png)
+
 ## Option as Control
 
 MINIX, as any Unix, uses the Control key: Control-C stops a program,
 Control-D ends what is typed. The Plus's keyboard has no Control key, and
 MINIX can take Option for it, but this copy comes with that turned off.
 
-4. **Choose *Configuration…* from the File menu**, tick **Remap option to
+5. **Choose *Configuration…* from the File menu**, tick **Remap option to
    control**, and click OK.
 
    ![The configuration](images/minix/configuration.png)
 
-5. **Click OK to the warning.** MacBoot keeps the change, and MINIX reads it
+6. **Click OK to the warning.** MacBoot keeps the change, and MINIX reads it
    as it starts.
 
    ![You must restart](images/minix/restart.png)
 
-6. **Choose *Quit* from the File menu**, which goes back to the Finder, and
+7. **Choose *Quit* from the File menu**, which goes back to the Finder, and
    **double-click *MacBoot* again.** Nothing has been written yet, so
    nothing is lost.
 
@@ -92,7 +99,7 @@ MINIX can take Option for it, but this copy comes with that turned off.
 
 ## Look around
 
-7. **Log in as `root`, with the password `Geheim`**, the capital G
+8. **Log in as `root`, with the password `Geheim`**, the capital G
    included, the way the manual says.
 
    ![Logged in](images/minix/login.png)
@@ -100,29 +107,29 @@ MINIX can take Option for it, but this copy comes with that turned off.
    Type `clr` before each of the next commands to start from an empty
    window; it is MINIX's name for `clear`.
 
-8. **Type `ls -l /`.** The top of the files: the commands in `bin`, the
+9. **Type `ls -l /`.** The top of the files: the commands in `bin`, the
    devices in `dev`, and `usr`, where USR is mounted.
 
    ![ls](images/minix/ls.png)
 
-9. **Type `ps -ax`.** This is what makes MINIX MINIX. Its kernel does
-   little more than pass messages, and the drivers of the terminal, the
-   printer, the hard disk (*WINCHE*, for Winchester), the floppies, the RAM
-   disk and the clock are tasks of their own, with the memory manager *MM*
-   and the file system *FS* as processes beside them. A design of the kind
-   is called a microkernel, and Tanenbaum and Torvalds argued about it in
-   public in 1992.
+10. **Type `ps -ax`.** This is what makes MINIX MINIX. Its kernel does
+    little more than pass messages, and the drivers of the terminal, the
+    printer, the hard disk (*WINCHE*, for Winchester), the floppies, the RAM
+    disk and the clock are tasks of their own, with the memory manager *MM*
+    and the file system *FS* as processes beside them. A design of the kind
+    is called a microkernel, and Tanenbaum and Torvalds argued about it in
+    public in 1992.
 
-   ![ps](images/minix/ps.png)
+    ![ps](images/minix/ps.png)
 
-10. **Type `df`.** The two file systems: USR, ten thousand blocks of a
+11. **Type `df`.** The two file systems: USR, ten thousand blocks of a
     kilobyte, and the RAM disk, 512.
 
     ![df](images/minix/df.png)
 
 ## A program in C
 
-11. **Type a program into a file**, with `cat`, ending it with Control-D:
+12. **Type a program into a file**, with `cat`, ending it with Control-D:
 
     ```
     cd /tmp
@@ -135,19 +142,19 @@ MINIX can take Option for it, but this copy comes with that turned off.
 
     and press Control-D on a line of its own.
 
-12. **Compile it with `cc -o hello hello.c`**, and wait about fifteen
+13. **Compile it with `cc -o hello hello.c`**, and wait about fifteen
     seconds. The compiler is ACK, the Amsterdam Compiler Kit, from
     Tanenbaum's own university. The line it prints is the memory the program
     gets for its stack and its data: with no memory management unit to grow
     them, it is fixed when the program is made.
 
-13. **Run it with `./hello`.**
+14. **Run it with `./hello`.**
 
     ![Hello from MINIX](images/minix/hello.png)
 
 ## Leave MINIX
 
-14. **Type `sync`**, which writes to the disk what MINIX still keeps in
+15. **Type `sync`**, which writes to the disk what MINIX still keeps in
     memory, **and choose *Quit* from the File menu.** The manual is firm
     about it: quitting without `sync`, or logging out, which does it too,
     garbles the file system.
