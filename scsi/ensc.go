@@ -15,6 +15,8 @@ Nugget Linux tells it:
 
   - The adapter is found by a standard READ(6) of the block 0, which it
     answers with its identity and its Ethernet address in place of data.
+    Where in the block each is comes from Asante's own driver, which is the
+    one written against the real adapter.
   - Everything else is a single byte in the command phase and then the data,
     with no status and no message: the adapter lets go of the bus by itself.
   - $C0 | r writes the register r of the 8390 with the one byte that follows,
@@ -86,9 +88,11 @@ var AsanteOui = [3]uint8{0x00, 0x00, 0x94}
 
 // NewEnsc returns an adapter at an id of the bus, with an Ethernet address
 func NewEnsc(id uint8, address [6]uint8, trace bool) *Ensc {
+	chip := component.NewDP8390()
+	chip.SetByteWideMemory(true)
 	e := &Ensc{
 		id:       id,
-		chip:     component.NewDP8390(),
+		chip:     chip,
 		address:  address,
 		phase:    phaseBusFree,
 		incoming: make(chan []uint8, enscIncoming),
@@ -347,17 +351,25 @@ func (e *Ensc) finish(status uint8) {
 }
 
 /*
-identity is the block the drivers find the adapter by: the Ethernet address at
-$100, and Pascal strings with the vendor at $150 and the model at $17F. The
-model is the ENSC-02, the later of the two.
+identity is the block the drivers find the adapter by, laid out as Asante's
+driver reads it: the Ethernet address at $100, the vendor at $150 and the
+model at $17F, each compared with _CmpString and so with nothing in front of
+it to say how long it is.
+
+The driver of Nugget Linux reads the vendor as a Pascal string, its text at
+$151, and looks for it anywhere in the block when it is not there, moving its
+other offsets by as much. The length of the model in front of it at $17E is
+for that driver, which reads the model as a Pascal string too; Asante's
+compares only the text. It reads the Ethernet address a byte early as well,
+from $FF, which is zero here, so that it ends up with one of its own that is
+still a valid address.
 */
 func (e *Ensc) identity() []uint8 {
 	block := make([]uint8, enscIdentityLength)
 	copy(block[enscAddressOffset:], e.address[:])
-	block[enscVendorOffset] = uint8(len(enscVendor))
-	copy(block[enscVendorOffset+1:], enscVendor)
-	block[enscModelOffset] = uint8(len(enscModel))
-	copy(block[enscModelOffset+1:], enscModel)
+	copy(block[enscVendorOffset:], enscVendor)
+	block[enscModelOffset-1] = uint8(len(enscModel))
+	copy(block[enscModelOffset:], enscModel)
 	return block
 }
 

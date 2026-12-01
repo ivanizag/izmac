@@ -234,9 +234,10 @@ func chipInit(t *testing.T, s *Bus) {
 
 /*
 The adapter is found with a standard READ(6) of the block 0, which comes back
-with its identity: the vendor as a Pascal string at $150, the model at $17F
-and the Ethernet address at $100, as both Asante's driver and the Linux one
-look for them.
+with its identity as Asante's driver compares it with _CmpString: the vendor
+at $150, the model at $17F and the Ethernet address at $100. The length of
+the model in front of it is for the Linux driver, which reads it as a Pascal
+string.
 */
 func TestTheAdapterIsFoundByItsIdentity(t *testing.T) {
 	bus, _, _ := newTestEnsc(t)
@@ -265,12 +266,11 @@ func TestTheAdapterIsFoundByItsIdentity(t *testing.T) {
 	if status != statusGood || len(data) != 512 {
 		t.Fatalf("the read gave the status %v and %v bytes", status, len(data))
 	}
-	vendor := data[0x151 : 0x151+int(data[0x150])]
-	if string(vendor) != "Asante Technologies, Inc." {
+	if vendor := string(data[0x150:0x169]); vendor != "Asante Technologies, Inc." {
 		t.Errorf("the vendor reads %q", vendor)
 	}
-	if data[0x17f] != 7 || string(data[0x180:0x187]) != "ENSC-02" {
-		t.Errorf("the model reads %q", data[0x180:0x187])
+	if model := string(data[0x17f:0x186]); model != "ENSC-02" || data[0x17e] != 7 {
+		t.Errorf("the model reads %q after the length %v", model, data[0x17e])
 	}
 	if !bytes.Equal(data[0x100:0x106], testEnscAddress[:]) {
 		t.Errorf("the address reads % x", data[0x100:0x106])

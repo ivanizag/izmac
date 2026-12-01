@@ -56,6 +56,16 @@ type DP8390 struct {
 	station   [6]uint8
 	multicast [8]uint8
 
+	// fifo is what is left in the FIFO after a frame went round in one of
+	// the loopback modes, which the FIFO register reads back a byte at a
+	// time, and fifoNext is the next one it gives
+	fifo     [dp8390FifoSize]uint8
+	fifoNext int
+
+	// byteWideMemory is a board whose buffer memory is eight bits wide,
+	// see SetByteWideMemory
+	byteWideMemory bool
+
 	// sink is the wire, or nil for none, where a frame sent goes
 	sink FrameSink
 }
@@ -81,6 +91,7 @@ const (
 	dp8390TSR    = 0x04
 	dp8390TBCR0  = 0x05
 	dp8390TBCR1  = 0x06
+	dp8390FIFO   = 0x06
 	dp8390ISR    = 0x07
 	dp8390RSAR0  = 0x08
 	dp8390CRDA0  = 0x08
@@ -128,6 +139,14 @@ const (
 
 	// minimumFrame is the shortest frame on an Ethernet, without the
 	// checksum, and checksumLength the four bytes of it the chip keeps
+	// dp8390FifoSize is how deep the FIFO is
+	dp8390FifoSize = 8
+
+	// The data configuration register: a word wide data path, and the
+	// transmit configuration's CRC inhibit
+	dp8390WordWide uint8 = 1 << 0
+	dp8390NoCRC    uint8 = 1 << 0
+
 	minimumFrame   = 60
 	checksumLength = 4
 	headerLength   = 4
@@ -143,10 +162,22 @@ func NewDP8390() *DP8390 {
 	return d
 }
 
+/*
+SetByteWideMemory says the buffer memory of the board is eight bits wide, as
+the EN/SC's is. The chip still runs a word wide data path if it is told to,
+and then each word it moves is a byte of the memory and a byte of nothing:
+a frame sent in word mode is every other byte of what is in memory, half as
+long as the count. Asante's driver tests the chip that way.
+*/
+func (d *DP8390) SetByteWideMemory(byteWide bool) {
+	d.byteWideMemory = byteWide
+}
+
 // Reset is the reset line of the chip
 func (d *DP8390) Reset() {
 	sink := d.sink
-	*d = DP8390{sink: sink}
+	byteWide := d.byteWideMemory
+	*d = DP8390{sink: sink, byteWideMemory: byteWide}
 	d.command = dp8390Stop | dp8390RemoteAbort
 	d.interruptStatus = dp8390Reset
 }
@@ -189,6 +220,10 @@ func (d *DP8390) readPage0(register uint8) uint8 {
 		return d.boundary
 	case dp8390TSR:
 		return d.transmitState
+	case dp8390FIFO:
+		value := d.fifo[d.fifoNext]
+		d.fifoNext = (d.fifoNext + 1) % dp8390FifoSize
+		return value
 	case dp8390ISR:
 		return d.interruptStatus
 	case dp8390CRDA0:
@@ -364,23 +399,56 @@ func (d *DP8390) advanceRemote() {
 
 /*
 transmit sends the frame the transmit page and count describe. In one of the
-loopback modes it goes no further than the chip, and either way it is done at
-once: there are no collisions to wait out.
+loopback modes it goes no further than the chip, and comes back into the FIFO
+instead; either way it is done at once, there being no collisions to wait out.
 */
 func (d *DP8390) transmit() {
 	start := int(d.transmitPage) * dp8390PageSize
 	length := int(d.transmitCount)
-	frame := make([]uint8, length)
-	for i := range frame {
-		frame[i] = d.memory[(start+i)%dp8390MemorySize]
+	step := 1
+	if d.byteWideMemory && d.dataConfig&dp8390WordWide != 0 {
+		step = 2
+	}
+	frame := make([]uint8, 0, length/step)
+	for i := 0; i < length; i += step {
+		frame = append(frame, d.memory[(start+i)%dp8390MemorySize])
 	}
 
-	if d.transmitConfig&dp8390LoopbackMask == 0 && d.sink != nil {
+	if d.transmitConfig&dp8390LoopbackMask != 0 {
+		d.loopBack(frame)
+	} else if d.sink != nil {
 		d.sink.SendFrame(frame)
 	}
 
 	d.transmitState = dp8390TransmittedClean
 	d.interruptStatus |= dp8390PacketTransmitted
+}
+
+/*
+loopBack leaves in the FIFO what a frame received in loopback leaves there,
+which is how a driver checks the chip without a network. The datasheet has
+it: the frame goes into the FIFO from its location 0, round and round, so
+that the last eight bytes are left; after them the chip writes the count of
+bytes received, the low byte and then the high one twice. The FIFO register
+reads from the location 0 on. The count takes in the CRC the transmitter
+appends unless the transmit configuration says not to.
+*/
+func (d *DP8390) loopBack(frame []uint8) {
+	received := frame
+	if d.transmitConfig&dp8390NoCRC == 0 {
+		checksum := crc32.ChecksumIEEE(frame)
+		received = append(append([]uint8(nil), frame...), uint8(checksum),
+			uint8(checksum>>8), uint8(checksum>>16), uint8(checksum>>24))
+	}
+
+	length := len(received)
+	for i, b := range received {
+		d.fifo[i%dp8390FifoSize] = b
+	}
+	d.fifo[length%dp8390FifoSize] = uint8(length)
+	d.fifo[(length+1)%dp8390FifoSize] = uint8(length >> 8)
+	d.fifo[(length+2)%dp8390FifoSize] = uint8(length >> 8)
+	d.fifoNext = 0
 }
 
 /*
