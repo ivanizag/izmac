@@ -517,6 +517,16 @@ func (m *Mac) softwareReset() {
 
 // PutKey queues a key transition for the keyboard. The code is the raw one
 // the hardware sends, from KeyCodes().
+// SerialReceive puts bytes on the wire into the modem port, or the printer
+// port, for a program that polls the serial controller to read
+func (m *Mac) SerialReceive(modem bool, data []uint8) {
+	channel := component.ChannelB
+	if modem {
+		channel = component.ChannelA
+	}
+	m.scc.Receive(channel, data)
+}
+
 func (m *Mac) PutKey(code uint8, down bool) {
 	m.keyboard.putKey(code, down)
 }

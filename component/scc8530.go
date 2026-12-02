@@ -18,10 +18,14 @@ source on its bits 3 to 1: $0 and $8 for the transmitters of the channels B
 and A, $2 and $a for their external status, which is where the Y and the X
 axis of the mouse arrive.
 
-The asynchronous receive side is not here. Nothing on the other end of the
-wire talks back: a printer is written to and says nothing, and the flow
-control it would answer with is not needed by something that never has to be
-waited for. The synchronous side, the SDLC mode LocalTalk runs in, is in
+The asynchronous receive side is only as much as a program that polls needs:
+bytes handed to Receive() wait on the wire, RR0 says a character is
+available while the receiver is enabled, and the data register gives them up
+one at a time. They arrive all at once rather than at the baud rate, and
+raise no interrupt, so the serial driver of the ROM, which waits for the
+interrupt, does not see them. A printer is written to and says nothing, and
+the flow control it would answer with is not needed by something that never
+has to be waited for. The synchronous side, the SDLC mode LocalTalk runs in, is in
 scc8530Sdlc.go, receiver and all.
 */
 type SCC8530 struct {
@@ -85,6 +89,10 @@ type channel struct {
 
 	// sdlc is the synchronous side, used when the channel is in SDLC mode
 	sdlc sdlc
+
+	// rxAsync are the bytes that have come in on the wire in asynchronous
+	// mode and not been read yet
+	rxAsync []uint8
 }
 
 const (
@@ -200,16 +208,30 @@ func (s *SCC8530) AttachSink(channel int, sink TransmitSink) {
 	s.channels[channel].sink = sink
 }
 
+// Receive puts bytes on the wire into a channel, for its asynchronous
+// receiver to take one at a time
+func (s *SCC8530) Receive(channel int, data []uint8) {
+	c := &s.channels[channel]
+	c.rxAsync = append(c.rxAsync, data...)
+}
+
 // Read returns a register of one of the two channels
 func (s *SCC8530) Read(channel int, control bool) uint8 {
 	c := &s.channels[channel]
 
 	if !control {
-		// The receive buffer, RR8. Only the synchronous side receives.
+		// The receive buffer, RR8
 		if c.isSdlc() {
 			return c.readReceived()
 		}
-		return 0
+		// Nothing is received while the receiver is off: the bytes
+		// stay on the wire until it is turned on
+		if len(c.rxAsync) == 0 || c.write[3]&wr3RxEnable == 0 {
+			return 0
+		}
+		value := c.rxAsync[0]
+		c.rxAsync = c.rxAsync[1:]
+		return value
 	}
 
 	register := c.pointer
@@ -285,6 +307,9 @@ func (s *SCC8530) Write(channel int, control bool, value uint8) {
 // readStatus is RR0, which reports the pins as they were last latched
 func (c *channel) readStatus() uint8 {
 	status := c.sdlcStatus()
+	if !c.isSdlc() && len(c.rxAsync) != 0 && c.write[3]&wr3RxEnable != 0 {
+		status |= rr0RxCharAvailable
+	}
 	if c.dcdLatched {
 		status |= rr0Dcd
 	}
@@ -585,8 +610,8 @@ func (s *SCC8530) InterruptAsserted() bool {
 
 /*
 Reset returns the chip to the state it powers up in. What is on the other end
-of the ports and how fast the machine runs survive it, as a cable and a
-crystal do.
+of the ports, how fast the machine runs and the bytes waiting on the wire
+survive it, as a cable, a crystal and the machine at the other end do.
 */
 func (s *SCC8530) Reset() {
 	for i := range s.channels {
@@ -594,6 +619,7 @@ func (s *SCC8530) Reset() {
 			sink:            s.channels[i].sink,
 			cyclesPerSecond: s.channels[i].cyclesPerSecond,
 			sdlc:            sdlc{link: s.channels[i].sdlc.link},
+			rxAsync:         s.channels[i].rxAsync,
 		}
 		s.channels[i].resetSdlc()
 	}
