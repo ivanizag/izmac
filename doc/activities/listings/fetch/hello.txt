@@ -1,0 +1,4 @@
+Hello from my computer!
+
+This file was on my computer a moment ago. It came to the
+Macintosh over the network, by FTP, fetched by Fetch.

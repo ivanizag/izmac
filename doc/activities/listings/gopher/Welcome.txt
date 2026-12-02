@@ -1,0 +1,5 @@
+Welcome to the Gopher of my computer.
+
+Gopher serves menus, and the menus lead to documents and to
+other menus. This one is a folder of my computer, served by a
+small program, gopherserver.py, which is in the menu too.

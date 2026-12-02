@@ -66,6 +66,13 @@ const (
 	testLodeRunnerDisk    = testImages + "/loderunner.dsk"
 	testDarkCastleDisk    = testImages + "/darkcastle.dsk"
 
+	// PageMaker 1.2, its two diskettes in a zip, as it was downloaded
+	testPageMakerArchive = testImages + "/pagemaker.zip"
+
+	// Crystal Quest 2.2.5 and its sounds, moved to an 800K diskette from the
+	// 1.44 MB one it was downloaded on, which a Plus cannot read
+	testCrystalQuestDisk = testImages + "/crystalquest.dsk"
+
 	// The first two diskettes of THINK Pascal 4.0, as they were
 	testThinkPascalOneDiskette = testImages + "/thinkpascal-1.dsk"
 	testThinkPascalTwoDiskette = testImages + "/thinkpascal-2.dsk"
@@ -81,6 +88,11 @@ const (
 	testMacTCPPing      = testImages + "/mactcp-ping.sea.bin"
 	testTelnetArchive   = testImages + "/telnet.sit.hqx"
 	testMacWebArchive   = testImages + "/macweb.hqx"
+
+	// Fetch and TurboGopher, as they were downloaded: Fetch 3.0.3 in
+	// StuffIt, and TurboGopher 1.0.5 in MacBinary
+	testFetchArchive       = testImages + "/fetch.sit"
+	testTurboGopherArchive = testImages + "/turbogopher.bin"
 
 	// Nugget Linux, its single diskette and the two of its set with
 	// networking and the desktop, as they were downloaded
