@@ -31,6 +31,8 @@ so that the pictures it shows are what the reader will see:
 | `bolo.sit` | 731K | Bolo 0.99.7, the tank game, in StuffIt, as the Tucows archive kept it |
 | `loderunner.dsk` | 400K | Lode Runner |
 | `darkcastle.dsk` | 800K | Dark Castle 1.2, which starts the game with no Finder |
+| `pagemaker.zip` | 339K | PageMaker 1.2, of 1986, its two 400K diskettes in DiskCopy 4.2 in a zip, which izmac opens as the two diskettes: *PageMaker Startup*, with the System, and *PageMaker Program*, with the Quick Tour and its text and graphics |
+| `crystalquest.dsk` | 800K | Crystal Quest 2.2.5 and *Crystal Quest Sounds*, moved by `build.sh` from the 1.44 MB diskette the Internet Archive keeps, which a Plus cannot read |
 | `mpw3-cdrom.zip` | 5.6M | The CD of MPW 3.0 and 3.1, of 1989, a zip of its image as the Macintosh Repository keeps it, which izmac opens as it is |
 | `thinkpascal-1.dsk`, `thinkpascal-2.dsk` | 800K each | The first two of the four diskettes of THINK Pascal 4.0: the application, and the archive of its interfaces and libraries |
 | `asante-installer.hqx` | 637K | Asante's EtherTalk Installer 5.2.9, with the driver of the EN/SC, the disk image of its diskette in StuffIt in BinHex, which izmac opens as the diskette |
@@ -38,6 +40,8 @@ so that the pictures it shows are what the reader will see:
 | `mactcp-ping.sea.bin` | 42K | MacTCP Ping 2.0.2, a self-extracting archive in MacBinary |
 | `telnet.sit.hqx` | 168K | NCSA Telnet 2.6, in StuffIt in BinHex, which izmac opens as a diskette with its files |
 | `macweb.hqx` | 244K | MacWeb 0.98a, the browser of EINet, in BinHex |
+| `fetch.sit` | 480K | Fetch 3.0.3, the FTP program of Dartmouth College, in StuffIt, which izmac unpacks onto a disk of its own |
+| `turbogopher.bin` | 257K | TurboGopher 1.0.5, of 1992, the Gopher program of the University of Minnesota, in MacBinary, from the Info-Mac CD of May 1993 |
 | `linux-plus.dsk` | 800K | Nugget Linux 0.5, its single diskette, which starts a shell |
 | `linux-plus-set.dsk`, `linux-plus-set-2.dsk` | 800K each | Nugget Linux 0.5, the two diskettes of its set with networking and the desktop |
 | `macminix.sea.hqx` | 5.2M | MacMinix 1.5.10.7, MINIX 1.5 for the Macintosh, a self-extracting Compact Pro archive in BinHex, which izmac unpacks onto a disk of its own |

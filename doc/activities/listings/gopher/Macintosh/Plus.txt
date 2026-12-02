@@ -1,0 +1,5 @@
+The Macintosh Plus came out in January 1986: a megabyte of memory,
+an 800K diskette drive, and a SCSI port for hard disks.
+
+This one is reading these lines through TurboGopher and MacTCP,
+from the computer it is running on.

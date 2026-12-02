@@ -104,5 +104,7 @@ from the Plus.
 ## What next
 
 [Talking to another computer with NCSA Telnet](telnet.md) is the other thing
-a Macintosh on a network did, and [Linux on a Macintosh
-Plus](linux.md) is what the same machine runs today.
+a Macintosh on a network did, [Files from the network with Fetch](fetch.md)
+and [Gopher with TurboGopher](turbogopher.md) are what came before the Web,
+and [Linux on a Macintosh Plus](linux.md) is what the same machine runs
+today.

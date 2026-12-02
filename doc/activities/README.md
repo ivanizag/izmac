@@ -78,6 +78,13 @@ one changes.
 The dot matrix printer beside every Macintosh: Choose Printer, Page Setup, and
 the same memo printed in draft, standard and high quality, side by side.
 
+### [A page in PageMaker](pagemaker.md)
+
+<a href="pagemaker.md"><img src="images/pagemaker/graphic.png" width="320" alt="A page in PageMaker"></a>
+
+Desktop publishing as it began, with PageMaker 1.2 of 1986: a page of two
+columns laid out from a story and a picture, and printed on the ImageWriter.
+
 ## Making things
 
 ### [Programming in BASIC](basic.md)
@@ -188,6 +195,22 @@ conversation typed a line at a time at both ends.
 A small site served from your computer and read with MacWeb 0.98a, of 1994,
 the browser that fitted a Plus: the page, a link followed, and back.
 
+### [Files from the network with Fetch](fetch.md)
+
+<a href="fetch.md"><img src="images/fetch/connected.png" width="320" alt="Fetch"></a>
+
+Fetch, Dartmouth's FTP program, connected to a folder of your computer
+through a small server of this page, and a file got from it and read on the
+Plus.
+
+### [Gopher with TurboGopher](turbogopher.md)
+
+<a href="turbogopher.md"><img src="images/turbogopher/menu.png" width="320" alt="TurboGopher"></a>
+
+The menus of Gopher, the Internet of the University of Minnesota before the
+Web, served from a folder of your computer and read with TurboGopher 1.0.5
+of 1992.
+
 ## Beyond its time
 
 What the Plus does today, with software its makers never imagined for it.
@@ -228,3 +251,17 @@ digs holes in the bricks. It plays its first level by itself.
 
 The game of 1986 people bought a Macintosh to play, drawn like an old
 engraving, with its demonstration of the rooms of the castle.
+
+### [Crystal Quest](crystal-quest.md)
+
+<a href="crystal-quest.md"><img src="images/crystal-quest/title.png" width="320" alt="Crystal Quest"></a>
+
+A ship steered by the mouse, which pushes it as on ice, crystals to collect
+and a gate to leave by. It plays its first waves by itself.
+
+### [A game of Bolo](bolo.md)
+
+<a href="bolo.md"><img src="images/bolo/players.png" width="320" alt="A game of Bolo"></a>
+
+The tank game of the AppleTalk networks, between two Macintoshes: one starts a
+game, the other finds it on the network, joins it and sends a message.

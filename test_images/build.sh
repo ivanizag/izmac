@@ -40,6 +40,12 @@
 #                   a StuffIt archive, out of a zip with the scans
 #   bolo.sit        Bolo 0.99.7, as the Tucows archive kept it
 #   loderunner.dsk  Lode Runner, and darkcastle.dsk Dark Castle 1.2
+#   pagemaker.zip   PageMaker 1.2, its two diskettes in DiskCopy 4.2 in a
+#                   zip, which izmac opens as the two diskettes
+#   crystalquest.dsk
+#                   Crystal Quest 2.2.5 and its sounds, moved to an 800K
+#                   diskette from the 1.44 MB one the Internet Archive keeps,
+#                   which a Plus cannot read
 #   mpw3-cdrom.zip  the CD of MPW 3.0 and 3.1, as the Macintosh Repository
 #                   keeps it, a zip of its image, which izmac opens as it is
 #   asante-installer.hqx
@@ -55,6 +61,11 @@
 #                   Repository
 #   macweb.hqx      MacWeb 0.98a, the browser, in BinHex, from the copy of
 #                   evolt.org's archive of browsers on the Internet Archive
+#   fetch.sit       Fetch 3.0.3, the FTP program of Dartmouth, in StuffIt,
+#                   from the Macintosh Repository
+#   turbogopher.bin TurboGopher 1.0.5, the Gopher program of the University
+#                   of Minnesota, in MacBinary, from the Info-Mac CD of May
+#                   1993 as discmaster.textfiles.com gives its files
 #   linux-plus.dsk, linux-plus-set.dsk, linux-plus-set-2.dsk
 #                   Nugget Linux 0.5 for the Macintosh Plus, its single
 #                   diskette and the two of its set with networking, from its
@@ -158,6 +169,10 @@ fetch loderunner.dsk "$ARCHIVE/mac_Lode_Runner/Lode_Runner.dsk" \
 	2d9a85fc60c4bdc62b4e2f4aa9d81ad0a0a7de2c19a71ce0698c89b7517230f1
 fetch darkcastle.dsk "$ARCHIVE/mac_DarkCastle_1_2/DarkCastle_1_2.dsk" \
 	102e644bb7aa85b28efe362d9fe94f58fa721988ed9939762b3f51ec83f0a0b1
+fetch pagemaker.zip "$ARCHIVE/PageMaker_v12_SanIncCrack/PageMaker%20v1.2%20(san%20inc%20crack).zip" \
+	2b5d589ce4ac407f1b673bf6c19b8ad76c9be7559dab8fd70d9c5e9940d2c24c
+fetch CrystalQuest_2_2_5M.img "$ARCHIVE/CrystalQuest_2_2_5M/CrystalQuest_2_2_5M.img" \
+	2df667e62ce12d223e3a09f9494e4cb641c45d8542115663144ef8009459c0d4
 fetch ThinkPascal40.7z "https://winworldpc.com/download/3295d3eb-1e78-11ec-ad33-0200008a0da4/from/c39ac2af-c381-c2bf-1b25-11c3a4e284a2" \
 	51faeb5c80e1b949d373039686e48a2e8d3eb716a5d4385f5a67ae96c1ba9584
 fetch_repository mpw3-cdrom.zip 2185 \
@@ -172,6 +187,10 @@ fetch_repository telnet.sit.hqx 138 \
 	e91c4dd0a550a0e189436e85639c99048fcae0d8a7996a43696a4779df448f59
 fetch macweb.hqx "$ARCHIVE/macweb-evolt_browsers/0.98a/MacWeb_0_98a.hqx" \
 	48a2fd6ee199b17a5aeeca9f8c24884d50ab92b6599e6f8e48ba16501ae1693d
+fetch_repository fetch.sit 72107 \
+	059de514bc5648cd9044784c744624986209e6b5c03596b57a820ace3ee94197
+fetch turbogopher.bin "https://discmaster.textfiles.com/file/14747/Info-Mac_II_May_1993.to_/Info-Mac%20II%20(May%201993).toast/Communication/TurboGopher/TurboGopher" \
+	dbe41cda6364cc6994af880841339b21145c691478e704a31acb5a47031f08be
 NUGGET=https://github.com/ActionRetro/nugget-linux/releases/download/v0.5
 fetch linux-plus.dsk "$NUGGET/linux-plus.dsk" \
 	2aea182c06317242ecf244b7e2aa9752f9e06e3d456a35851d21e837776572d7
@@ -368,6 +387,28 @@ done
 hattrib -b ":System Folder"
 humount >/dev/null
 
+echo "crystalquest.dsk: Crystal Quest and its sounds on an 800K diskette"
+get "$WORK/CrystalQuest_2_2_5M.img" ":Crystal Quest" crystalquest
+get "$WORK/CrystalQuest_2_2_5M.img" ":Crystal Quest Sounds" crystalquest-sounds
+blank "$WORK/crystalquest.dsk" 800 "Crystal Quest"
+hmount "$WORK/crystalquest.dsk" >/dev/null
+put ":Crystal Quest" crystalquest
+put ":Crystal Quest Sounds" crystalquest-sounds
+humount >/dev/null
+# The two icons side by side in the window, where the Finder would otherwise
+# put them so close that their names run into each other: the place in the
+# Finder information of each file's catalog record, and the flag that says
+# it has been placed
+python3 - "$WORK/crystalquest.dsk" <<'PYTHON'
+import struct, sys
+image = bytearray(open(sys.argv[1], 'rb').read())
+for kind, v, h in ((b'APPLCYQS', 20, 70), (b'QSSNCYQS', 20, 210)):
+    record = image.find(b'\x02\x00\x00\x00' + kind)
+    flags, = struct.unpack_from('>H', image, record + 12)
+    struct.pack_into('>Hhh', image, record + 12, flags | 0x0100, v, h)
+open(sys.argv[1], 'wb').write(image)
+PYTHON
+
 echo "The rest as they are"
 cp "$TOOLS" "$WORK/system-tools.dsk"
 cp "$UTILITIES" "$WORK/utilities-1.dsk"
@@ -382,8 +423,8 @@ head -c 65536 "$CACHE/HD20SC.vhd" >"$WORK/hddriver.img"
 for f in system6.dsk system6.img system7.img macplus.rom hddriver.img macpaint.dsk teachtext.bin \
 	system41.dsk system-tools.dsk utilities-1.dsk utilities-2.dsk printing-tools.dsk \
 	macwrite.dsk multiplan.dsk basic.dsk hypercard.dsk resedit.sit bolo.sit \
-	loderunner.dsk darkcastle.dsk thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip \
-	asante-installer.hqx mactcp.dsk mactcp-ping.sea.bin telnet.sit.hqx macweb.hqx \
+	loderunner.dsk darkcastle.dsk crystalquest.dsk pagemaker.zip thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip \
+	asante-installer.hqx mactcp.dsk mactcp-ping.sea.bin telnet.sit.hqx macweb.hqx fetch.sit turbogopher.bin \
 	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk macminix.sea.hqx; do
 	cp "$WORK/$f" "$OUT/$f"
 	chmod 644 "$OUT/$f"

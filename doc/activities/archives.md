@@ -99,7 +99,6 @@ their university.
 
 ## What next
 
-Bolo was made for the network: [Two Macs sharing files](file-sharing.md)
-shows how to put two izmacs on one LocalTalk, the network its AppleTalk game
-is played over. [Lode Runner](lode-runner.md) and [Dark
+Bolo was made for the network: [A game of Bolo](bolo.md) plays it between
+two izmacs on one LocalTalk. [Lode Runner](lode-runner.md) and [Dark
 Castle](dark-castle.md) are more to play.
