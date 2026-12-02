@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"image/png"
 	"os"
+	"strings"
 
 	"github.com/ivanizag/izmac"
 )
@@ -38,6 +39,21 @@ func run(name string, args []string) error {
 		"address of a RAM range to report the writes of, in hex")
 	watchLen := fs.Uint64("watchlen", 4,
 		"length of the range watched")
+	dumpFrom := fs.Uint64("dump", 0,
+		"address of memory to hex dump after the run, in hex")
+	dumpLen := fs.Uint64("dumplen", 64,
+		"length of the memory dumped")
+	typed := fs.String("type", "",
+		"text to type once the frames have run: \\r is Return, ^x is Command-x")
+	typeFrames := fs.Uint64("typeframes", 300,
+		"frames to run after typing")
+	disasmAfter := fs.Uint64("disasmafter", 0,
+		"address to disassemble after the run, in hex")
+	modemIn := fs.String("modemin", "",
+		"file whose bytes arrive on the modem port, for a program that polls it")
+	stopOn := fs.String("stopon", "",
+		"stop as soon as what the raw printer wrote contains this text; "+
+			"fail if it never does")
 
 	err := fs.Parse(args)
 	if err != nil {
@@ -75,7 +91,47 @@ func run(name string, args []string) error {
 		m.WatchWrites(uint32(*watchFrom), uint32(*watchFrom+*watchLen-1))
 	}
 
-	m.RunFrames(*frames)
+	if *modemIn != "" {
+		data, err := os.ReadFile(*modemIn)
+		if err != nil {
+			return err
+		}
+		m.SerialReceive(true, data)
+	}
+
+	/*
+		With -stopon the frames are run a few at a time and the file the
+		raw printer writes is looked at in between, so that a run that has
+		said what it had to say ends there instead of running out the time
+		it was given.
+	*/
+	stopped := false
+	printerOut := config.PrinterFile
+	if printerOut == "" {
+		printerOut = "izmac_printer.bin" // what the raw printer defaults to
+	}
+	runFrames := func(n uint64) {
+		if *stopOn == "" {
+			m.RunFrames(n)
+			return
+		}
+		for n > 0 && !stopped {
+			step := min(n, 30)
+			m.RunFrames(step)
+			n -= step
+			out, _ := os.ReadFile(printerOut)
+			stopped = strings.Contains(string(out), *stopOn)
+		}
+	}
+
+	runFrames(*frames)
+
+	if *typed != "" && !stopped {
+		if err := typeText(m, *typed); err != nil {
+			return err
+		}
+		runFrames(*typeFrames)
+	}
 
 	// What the machine wrote to a diskette whose motor is still turning
 	// has not reached the file yet
@@ -99,6 +155,14 @@ func run(name string, args []string) error {
 
 	fmt.Printf("\n%v\n%v\n", m.DumpRegisters(), m.Disasm(m.GetPC(), 6))
 
+	if *dumpFrom != 0 {
+		fmt.Print(hexDump(m, uint32(*dumpFrom), uint32(*dumpLen)))
+	}
+
+	if *disasmAfter != 0 {
+		fmt.Printf("\n%v", m.Disasm(uint32(*disasmAfter), *disasmCount))
+	}
+
 	if *pngFile != "" {
 		err = writePng(*pngFile, m)
 		if err != nil {
@@ -107,7 +171,29 @@ func run(name string, args []string) error {
 		fmt.Printf("Screen written to %v\n", *pngFile)
 	}
 
+	if *stopOn != "" && !stopped {
+		return fmt.Errorf("the printer never wrote %q", *stopOn)
+	}
 	return nil
+}
+
+// hexDump shows memory 16 bytes a line, with the printable characters
+func hexDump(m *izmac.Mac, from uint32, length uint32) string {
+	out := ""
+	for line := from &^ 15; line < from+length; line += 16 {
+		hex, text := "", ""
+		for i := uint32(0); i < 16; i++ {
+			b := m.Peek(line + i)
+			hex += fmt.Sprintf("%02x ", b)
+			if b >= 32 && b < 127 {
+				text += string(rune(b))
+			} else {
+				text += "."
+			}
+		}
+		out += fmt.Sprintf("$%06x  %v %v\n", line, hex, text)
+	}
+	return out
 }
 
 func writePng(filename string, m *izmac.Mac) error {

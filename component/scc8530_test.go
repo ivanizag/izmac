@@ -366,3 +366,45 @@ func TestAByteHandedOverTooEarlyIsNotLost(t *testing.T) {
 		t.Errorf("the port received %q, wanted %q", r.received, "AB")
 	}
 }
+
+func TestBytesReceivedAreReadOneAtATime(t *testing.T) {
+	s := NewSCC8530(cyclesPerSecondForTest)
+	s.Receive(ChannelA, []uint8{'h', 'i'})
+
+	if s.Read(ChannelA, control)&rr0RxCharAvailable != 0 {
+		t.Error("a character was available with the receiver off")
+	}
+	if got := s.Read(ChannelA, data); got != 0 {
+		t.Errorf("read %q with the receiver off", got)
+	}
+
+	s.Write(ChannelA, control, 3)
+	s.Write(ChannelA, control, wr3RxEnable)
+
+	for _, want := range []uint8{'h', 'i'} {
+		if s.Read(ChannelA, control)&rr0RxCharAvailable == 0 {
+			t.Fatalf("no character available before %q", want)
+		}
+		if got := s.Read(ChannelA, data); got != want {
+			t.Errorf("read %q, want %q", got, want)
+		}
+	}
+	if s.Read(ChannelA, control)&rr0RxCharAvailable != 0 {
+		t.Error("a character was still available after all were read")
+	}
+	if s.Read(ChannelB, control)&rr0RxCharAvailable != 0 {
+		t.Error("the other channel received the bytes too")
+	}
+}
+
+func TestBytesWaitingSurviveAReset(t *testing.T) {
+	s := NewSCC8530(cyclesPerSecondForTest)
+	s.Receive(ChannelA, []uint8{'x'})
+	s.Reset()
+
+	s.Write(ChannelA, control, 3)
+	s.Write(ChannelA, control, wr3RxEnable)
+	if got := s.Read(ChannelA, data); got != 'x' {
+		t.Errorf("read %q after a reset, want 'x'", got)
+	}
+}
