@@ -75,7 +75,7 @@ F10 menu is up.
 **The pointer of the machine does not follow yours.** It follows it by
 default, but not when izmac was started with `-mouse relative` or switched
 over on the F10 menu: then the machine has to be given the pointer with a
-click on the window, and **right click** or **Escape** gives it back. The
+click on the window, and **right click** gives it back. The
 title bar says which way round it is. A machine running something other than a
 Macintosh System, such as Linux, is switched over by itself, with a line on
 the console that says so.

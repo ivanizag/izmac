@@ -18,9 +18,9 @@ change it.
 What is left for here is the window. A position wants the host pointer hidden
 while it is over the screen, since the machine draws one under it, and a
 movement wants it captured, so that it does not run off the window and keeps
-coming once it reaches the edge of the screen. Escape and the secondary button
-give it back: the Macintosh has one button and no escape key, so neither is
-anything the machine wants.
+coming once it reaches the edge of the screen. The secondary button gives it
+back: the Macintosh mouse has one button, so it is nothing the machine wants.
+Escape is not used for this: it goes to the machine as the clear key.
 */
 type ebitenMouse struct {
 	m *izmac.Mac
@@ -105,8 +105,7 @@ func (mo *ebitenMouse) updatePushed() {
 		return
 	}
 
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) ||
-		ebiten.IsKeyPressed(ebiten.KeyEscape) {
+	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonRight) {
 		mo.release()
 		return
 	}

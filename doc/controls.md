@@ -23,9 +23,9 @@ machine driven as the hardware drives it, by the movement of your pointer
 rather than by where it is, or choose *Capture the mouse instead* on the F10
 menu to switch over while it runs. Then izmac captures your pointer: **click
 on the window** and your own pointer disappears; movement goes to the machine,
-and it keeps coming when you reach the edge of your screen. **Right click**,
-or press **Escape**, to get it back — the Macintosh mouse has one button and
-its keyboard has no escape key, so neither is anything the machine wants. The
+and it keeps coming when you reach the edge of your screen. **Right click**
+to get it back — the Macintosh mouse has one button, so the right one is
+nothing the machine wants. The
 title bar says which way round you are, *click to use the mouse* or *right
 click releases the mouse*, and says nothing at all when the pointer is simply
 following yours.
@@ -66,6 +66,7 @@ The modifiers are not where their names suggest:
 | The arrow keys | The arrow keys |
 | The numeric keypad | The same keys of the keypad |
 | Num Lock, where there is one | Clear, the top left key of the keypad |
+| Escape | Clear as well |
 
 Two keys of yours give the Macintosh command key because your own system
 keeps some combinations for itself: Command-Q and Command-Tab on macOS never
@@ -76,7 +77,9 @@ gets through. So Command-C is Command-C, and Alt-C when it is not.
 The interrupt and reset that the programmer's switch gave you are not on the
 keyboard at all — reset is on the menu.
 
-**What is missing.** Escape is not mapped, since it releases the mouse.
+**Escape is Clear.** The Macintosh keyboard has no escape key, and the
+programs that want one, terminal emulators and CP/M among them, mostly take
+the keypad's Clear key for it, so that is what Escape sends.
 
 The keys +, *, / and = of the keypad reach the machine as the Plus keyboard
 sent them, as an arrow with the shift key around it. A shift you hold down
