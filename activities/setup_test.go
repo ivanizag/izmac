@@ -103,6 +103,15 @@ const (
 	// MacMinix, MINIX for the Macintosh, as it was downloaded: a
 	// self-extracting Compact Pro archive in BinHex
 	testMacMinixArchive = testImages + "/macminix.sea.hqx"
+
+	// testCPMDiskette is the boot diskette of CP/M-68K for the Plus, and
+	// testCPMSoftware its software disk, a hard disk in a zip
+	testCPMDiskette = testImages + "/cpm68k.dsk"
+	testCPMSoftware = testImages + "/cpm68ksoft.zip"
+
+	// testCPMDiskMaker is the hard disk with System 6 and CP/M Disk Maker,
+	// which writes the boot diskette, in a zip
+	testCPMDiskMaker = testImages + "/cpm68kdiskmaker.zip"
 )
 
 /*

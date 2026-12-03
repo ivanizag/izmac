@@ -168,4 +168,6 @@ closes. Start izmac with `-persist` to keep it, as
 ## What next
 
 [Linux on a Macintosh Plus](linux.md) is what came of the student in
-Helsinki, thirty-five years later, on the same machine.
+Helsinki, thirty-five years later, on the same machine, and [CP/M-68K on
+the Macintosh Plus](cpm.md) another system that starts in place of the
+Macintosh's own.
