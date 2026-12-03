@@ -21,6 +21,13 @@ from izmac's repository, open
 and click *Download raw file*. izmac has an ImageWriter on its printer port
 from the start, and writes the pages it prints as images.
 
+### On a real Macintosh Plus
+
+`macwrite.dsk` goes on a Floppy Emu, or written on a real diskette, and the
+pages come out of a real ImageWriter or ImageWriter II on the printer port,
+on paper, in the same three qualities. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## Choose the printer
 
 1. **Start izmac with the diskette**:

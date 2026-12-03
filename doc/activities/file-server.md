@@ -22,6 +22,13 @@ the corridor.
 - **A folder to share**, called *For the Mac*, with a text file in it,
   *Letter.txt*, written with any text editor of your computer.
 
+### On a real Macintosh Plus
+
+This page cannot be done on a real Plus as it is: izmac itself is the
+AppleShare server of the folder. A real one would need an AppleTalk network
+to a computer running a server such as Netatalk. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## Find the server
 
 1. **Start izmac with the folder shared**, and four megabytes:

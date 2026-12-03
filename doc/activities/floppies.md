@@ -35,6 +35,12 @@ goes through.
   [IO.File]::WriteAllBytes("$PWD\blank.dsk", (New-Object byte[] 819200))
   ```
 
+### On a real Macintosh Plus
+
+This page is about real diskettes: write `system6.dsk` on one, and take any
+blank double-density diskette. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## One drive, two diskettes
 
 1. **Start izmac with the System diskette**:

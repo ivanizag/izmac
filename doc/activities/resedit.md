@@ -24,6 +24,18 @@ This is ResEdit 2.1, of 1990, changing a word in a menu of TeachText.
 - For the StuffIt archive inside the zip, **unar**: `brew install unar` on
   macOS, `unar` in the package manager of most Linux distributions.
 
+### On a real Macintosh Plus
+
+For the System, use the hard disk made in [Installing System 6 on a hard
+disk](installing.md) on izmac, on a BlueSCSI, renamed `HD60_512.hda`; its
+desktop differs from the pictures. `system6.img` itself is a bare volume,
+with no SCSI driver, which izmac makes up: a real Plus takes it only from a
+Floppy Emu in hard disk mode, renamed `system6-hd.dsk`, which then holds
+nothing else. For the ResEdit diskette, `izmac -persist` with the zip writes
+it out as a diskette image, `izmac_` and the name of the zip, for a Floppy
+Emu or a real diskette. [On a real Macintosh Plus](../real-hardware.md) has
+more.
+
 ## Open TeachText in ResEdit
 
 1. **Start izmac with the System and the zip**, and four megabytes:

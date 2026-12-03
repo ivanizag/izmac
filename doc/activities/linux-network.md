@@ -25,6 +25,13 @@ the network up, and reaches your computer with `ping`, `wget` and `nc`.
   **Python 3** to serve them.
 - **`nc`** on your computer, which macOS and most Linux have.
 
+### On a real Macintosh Plus
+
+The two diskettes go on a Floppy Emu, or written on a real diskettes, in a
+Plus with four megabytes. The EN/SC has to be a real one, on the SCSI port,
+and the addresses are those of your network rather than izmac's `10.0.2.x`.
+[On a real Macintosh Plus](../real-hardware.md) has more.
+
 ## Start it with the adapter
 
 1. **Start izmac with the first diskette, the adapter, and four

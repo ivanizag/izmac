@@ -31,6 +31,18 @@ their university.
   macOS, `unar` in the package manager of most Linux distributions. izmac
   opens zip, BinHex and MacBinary itself, and hands StuffIt to unar.
 
+### On a real Macintosh Plus
+
+For the System, use the hard disk made in [Installing System 6 on a hard
+disk](installing.md) on izmac, on a BlueSCSI, renamed `HD60_512.hda`; its
+desktop differs from the pictures. `system6.img` itself is a bare volume,
+with no SCSI driver, which izmac makes up: a real Plus takes it only from a
+Floppy Emu in hard disk mode, renamed `system6-hd.dsk`, which then holds
+nothing else. The archive is what this page is about: izmac unpacks it, and
+with `-persist` keeps what it unpacks as a disk image, which is the way to
+take it to a real Plus. [On a real Macintosh Plus](../real-hardware.md) has
+more.
+
 ## Open the archive
 
 1. **Start izmac with the System and the archive**, and four megabytes:

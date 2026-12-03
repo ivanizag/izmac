@@ -41,6 +41,17 @@ draws the set, and a rectangle dragged over it is drawn again, closer.
 - **A folder to share**, called *For the Mac*, where the program will be
   written, with any text editor of your computer.
 
+### On a real Macintosh Plus
+
+`system6.dsk` goes on a real diskette in the internal drive, and the hard
+disk of [Installing System 6 on a hard disk](installing.md) on a BlueSCSI,
+renamed `HD60_512.hda`. The CD in the zip is a CD image, which a Floppy Emu
+in hard disk mode mounts as a disk. The shared folder is izmac's own: on a
+real Plus, type the program in MPW, or bring it on a diskette that `izmac
+-persist "For the Mac"` makes of the folder. MPW needs a Plus with two
+megabytes at least. [On a real Macintosh Plus](../real-hardware.md) has
+more.
+
 ## Install MPW
 
 1. **Start izmac** with four megabytes, the System diskette, the hard disk,

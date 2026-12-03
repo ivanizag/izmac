@@ -27,6 +27,19 @@ the Plus with Fetch 3.0.3.
   [hello.txt](listings/fetch/hello.txt), and save each.
 - **Python 3** on your computer, to run the server.
 
+### On a real Macintosh Plus
+
+`system7.img` goes on a BlueSCSI, renamed `HD60_512.hda`, and needs a Plus
+with four megabytes, as `-ram 4096` gives izmac. Fetch does not fit on a
+diskette: `izmac -persist fetch.sit` writes out the disk izmac unpacks it
+onto, `izmac_fetch.dsk`, for a Floppy Emu in hard disk mode. The EN/SC has
+to be a real one, on the SCSI port beside the BlueSCSI, and the addresses
+are those of your network: where the page types izmac's `10.0.2.15` for the
+Macintosh, `10.0.2.2` for your computer and router, and `10.0.2.3` for the
+name server, use a free address of your network, your computer's, your
+router's and your name server's. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## Serve the folder
 
 1. **Start the server in the folder of the two files**, in a terminal of your

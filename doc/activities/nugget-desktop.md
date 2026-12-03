@@ -22,6 +22,12 @@ its programs, and quits back to the shell.
   [test_images/linux-plus-set-2.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/linux-plus-set-2.dsk),
   and click *Download raw file* on each.
 
+### On a real Macintosh Plus
+
+The two diskettes go on a Floppy Emu, or written on a real diskettes, in a
+Plus with four megabytes. [On a real Macintosh Plus](../real-hardware.md)
+has more.
+
 ## Start the desktop
 
 1. **Start izmac with the first diskette, and four megabytes**:

@@ -24,6 +24,11 @@ and click *Download raw file*. It is the first of the four diskettes of
 [HyperCard 1.1](https://archive.org/details/apple-hyper-card-1.1-1987-english-3.5-800-kb)
 at the Internet Archive.
 
+### On a real Macintosh Plus
+
+`hypercard.dsk` goes on a Floppy Emu, or written on a real diskette. [On a
+real Macintosh Plus](../real-hardware.md) has more.
+
 ## Browse
 
 1. **Start izmac with it**:

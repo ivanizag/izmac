@@ -167,6 +167,16 @@ for testing and for these pages, and their sources are public archives.
     `ada.img` and `grace.img`.
   - When izmac downloads everything by itself, say so and say what it
     downloads.
+- **End "What you need" with "On a real Macintosh Plus"**, a `###` with a
+  paragraph for the reader with the real machine: which device each file
+  goes on, a Floppy Emu or a real diskette, a BlueSCSI renamed
+  `HD60_512.hda`; how to make a disk image of an archive or a folder with
+  `izmac -persist`; the memory the page needs; and what of the page is
+  izmac's own, such as `-share`, `-ethernet nat` and its addresses, or
+  printing to an image. It ends linking
+  [On a real Macintosh Plus](../real-hardware.md), which has the devices.
+  A Plus has one diskette port, so one Floppy Emu: a page that needs a
+  hard disk and a diskette puts the hard disk on a BlueSCSI.
 - **Number the steps once for the whole page.** The numbering continues
   across the `##` sections; it does not restart in each one.
 - **Each step starts with the action in bold**, such as "**Double-click the
