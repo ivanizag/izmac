@@ -44,7 +44,8 @@ func run(name string, args []string) error {
 	dumpLen := fs.Uint64("dumplen", 64,
 		"length of the memory dumped")
 	typed := fs.String("type", "",
-		"text to type once the frames have run: \\r is Return, ^x is Command-x")
+		"text to type once the frames have run: \\r is Return, \\e is Clear (escape), "+
+			"^x is Command-x")
 	typeFrames := fs.Uint64("typeframes", 300,
 		"frames to run after typing")
 	disasmAfter := fs.Uint64("disasmafter", 0,

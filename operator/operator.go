@@ -331,7 +331,8 @@ func (o *Operator) chord(modifiers []string, name string, quick bool) error {
 /*
 TypeString types a text on the keyboard of the Plus, the United States one:
 capitals and the punctuation of the upper row of a key with the shift key, a
-new line with the return key and a tab with the tab key. A character the
+new line with the return key, a tab with the tab key and an escape with the
+clear key, which programs that want an escape key take for it. A character the
 keyboard has no key for, an accented letter among them, is an error, before
 anything is typed.
 */
@@ -365,7 +366,7 @@ func keyFor(r rune) (string, bool) {
 // digit, on the keyboard of the Plus
 func punctuationKeys() map[rune]string {
 	return map[rune]string{
-		' ': "Space", '\n': "Return", '\t': "Tab",
+		' ': "Space", '\n': "Return", '\t': "Tab", '\x1b': "Clear",
 		'.': "Period", ',': "Comma", '\'': "Quote", ';': "Semicolon",
 		'-': "Minus", '=': "Equal", '/': "Slash", '[': "LeftBracket",
 		']': "RightBracket", '\\': "Backslash", '`': "Backquote",

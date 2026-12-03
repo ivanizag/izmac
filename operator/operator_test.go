@@ -72,6 +72,12 @@ func TestCapitalsAndSymbolsTakeTheShiftKey(t *testing.T) {
 	}
 }
 
+func TestAnEscapeIsTypedWithTheClearKey(t *testing.T) {
+	if key, ok := keyFor('\x1b'); !ok || key != "Clear" {
+		t.Errorf("an escape is typed with %q, wanted the clear key", key)
+	}
+}
+
 func TestACharacterWithNoKeyIsNotTyped(t *testing.T) {
 	o := New(idleMac(t))
 	before := o.Mac().GetFrames()
