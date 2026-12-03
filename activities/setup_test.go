@@ -108,6 +108,10 @@ const (
 	// testCPMSoftware its software disk, a hard disk in a zip
 	testCPMDiskette = testImages + "/cpm68k.dsk"
 	testCPMSoftware = testImages + "/cpm68ksoft.zip"
+
+	// testCPMDiskMaker is the hard disk with System 6 and CP/M Disk Maker,
+	// which writes the boot diskette, in a zip
+	testCPMDiskMaker = testImages + "/cpm68kdiskmaker.zip"
 )
 
 /*

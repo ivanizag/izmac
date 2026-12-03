@@ -43,6 +43,7 @@ so that the pictures it shows are what the reader will see:
 | `fetch.sit` | 480K | Fetch 3.0.3, the FTP program of Dartmouth College, in StuffIt, which izmac unpacks onto a disk of its own |
 | `cpm68k.dsk` | 800K | CP/M-68K 1.3 for the Macintosh Plus, the boot diskette of the v1.0 release of [cpm68kmac](https://github.com/ivanizag/cpm68kmac), with DRI's utilities, MicroEMACS and TE |
 | `cpm68ksoft.zip` | 3.0M | the software disk of the same release, `cpm68ksoft.hda`, a bootable 72M hard disk of six CP/M partitions, zipped: DRI's tools, editors, languages, WordStar, dBASE II and games |
+| `cpm68kdiskmaker.zip` | 620K | the hard disk of the same release, `cpm68kdiskmaker.hda`, 20M, zipped: System 6.0.8 and CP/M Disk Maker, which writes the CP/M boot diskette on an 800K floppy |
 | `turbogopher.bin` | 257K | TurboGopher 1.0.5, of 1992, the Gopher program of the University of Minnesota, in MacBinary, from the Info-Mac CD of May 1993 |
 | `linux-plus.dsk` | 800K | Nugget Linux 0.5, its single diskette, which starts a shell |
 | `linux-plus-set.dsk`, `linux-plus-set-2.dsk` | 800K each | Nugget Linux 0.5, the two diskettes of its set with networking and the desktop |

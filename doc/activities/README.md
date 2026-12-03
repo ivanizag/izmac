@@ -244,6 +244,14 @@ Digital Research's CP/M, the system of the business microcomputers before
 MS-DOS, in its version for the 68000, started from a diskette of its own: the
 A> prompt, and a file written in ED, copied with PIP and erased.
 
+### [Making the CP/M diskette with CP/M Disk Maker](cpm-disk-maker.md)
+
+<a href="cpm-disk-maker.md"><img src="images/cpm-disk-maker/disk-in.png" width="320" alt="CP/M Disk Maker"></a>
+
+How a real Plus gets the CP/M diskette with no other computer to write it: a
+hard disk with System 6 and CP/M Disk Maker, which formats a blank diskette,
+writes CP/M on it and checks it.
+
 ### [Writing in WordStar](wordstar.md)
 
 <a href="wordstar.md"><img src="images/wordstar/letter.png" width="320" alt="WordStar"></a>

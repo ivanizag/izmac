@@ -27,6 +27,8 @@ cpm68kmac: open
 [its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.0) and
 download `cpm68k.dsk` from its assets. It is in izmac's repository too, as
 [test_images/cpm68k.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/cpm68k.dsk).
+[Making the CP/M diskette with CP/M Disk Maker](cpm-disk-maker.md) makes
+the same diskette on the Macintosh itself, as on a real Plus.
 
 ## Start it
 

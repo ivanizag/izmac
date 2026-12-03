@@ -79,6 +79,9 @@
 #   cpm68ksoft.zip  the software disk of the same release, a hard disk of
 #                   six CP/M partitions, 72 MB but nearly empty, in a zip,
 #                   which izmac opens as the disk
+#   cpm68kdiskmaker.zip
+#                   the hard disk of the same release with System 6.0.8 and
+#                   CP/M Disk Maker, which writes the boot diskette, zipped
 #   thinkpascal-1.dsk, thinkpascal-2.dsk
 #                   the first two of the four diskettes of THINK Pascal 4.0,
 #                   the application and its interfaces and libraries, out of
@@ -208,6 +211,8 @@ fetch cpm68k.dsk "$CPM68K/cpm68k.dsk" \
 	7a1193a4087bb1829a6e97cb45a2f6628ec430d7e633c65ac0e665fbee05b975
 fetch cpm68ksoft.hda "$CPM68K/cpm68ksoft.hda" \
 	314a8b374ed45a1868fe31ecf30c7a6100302169898154c71ca220b126f2e67d
+fetch cpm68kdiskmaker.hda "$CPM68K/cpm68kdiskmaker.hda" \
+	aa7e58646da20c18ce0252553dbf1638bd48e0316f83922a94f1c92783ff66e3
 fetch macminix.sea.hqx "https://raw.githubusercontent.com/macminix/MacMinix/12262051184fb2fe10ad0a2156546454e38a3e57/distrib/MacMinix_1.5.10.7.sea.hqx" \
 	e634e8e26ab43568fb45d07fda99d69fe0f63303ceb6a8855863c035ad697606
 
@@ -419,16 +424,18 @@ for kind, v, h in ((b'APPLCYQS', 20, 70), (b'QSSNCYQS', 20, 210)):
 open(sys.argv[1], 'wb').write(image)
 PYTHON
 
-echo "cpm68ksoft.zip"
-# Zipped with a fixed date, so that the zip comes out the same every time
-python3 - "$WORK/cpm68ksoft.hda" "$WORK/cpm68ksoft.zip" <<'PYTHON'
-import sys, zipfile
-info = zipfile.ZipInfo('cpm68ksoft.hda', (2026, 1, 1, 0, 0, 0))
+echo "cpm68ksoft.zip and cpm68kdiskmaker.zip"
+# Zipped with a fixed date, so that each zip comes out the same every time
+for disk in cpm68ksoft cpm68kdiskmaker; do
+	python3 - "$WORK/$disk.hda" "$WORK/$disk.zip" <<'PYTHON'
+import os, sys, zipfile
+info = zipfile.ZipInfo(os.path.basename(sys.argv[1]), (2026, 1, 1, 0, 0, 0))
 info.compress_type = zipfile.ZIP_DEFLATED
 info.external_attr = 0o644 << 16
 with zipfile.ZipFile(sys.argv[2], 'w') as archive, open(sys.argv[1], 'rb') as disk:
     archive.writestr(info, disk.read(), compresslevel=9)
 PYTHON
+done
 
 echo "The rest as they are"
 cp "$TOOLS" "$WORK/system-tools.dsk"
@@ -446,7 +453,7 @@ for f in system6.dsk system6.img system7.img macplus.rom hddriver.img macpaint.d
 	macwrite.dsk multiplan.dsk basic.dsk hypercard.dsk resedit.sit bolo.sit \
 	loderunner.dsk darkcastle.dsk crystalquest.dsk pagemaker.zip thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip \
 	asante-installer.hqx mactcp.dsk mactcp-ping.sea.bin telnet.sit.hqx macweb.hqx fetch.sit turbogopher.bin \
-	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk macminix.sea.hqx cpm68k.dsk cpm68ksoft.zip; do
+	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk macminix.sea.hqx cpm68k.dsk cpm68ksoft.zip cpm68kdiskmaker.zip; do
 	cp "$WORK/$f" "$OUT/$f"
 	chmod 644 "$OUT/$f"
 done
