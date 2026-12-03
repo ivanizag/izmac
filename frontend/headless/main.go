@@ -52,6 +52,9 @@ func run(name string, args []string) error {
 		"address to disassemble after the run, in hex")
 	modemIn := fs.String("modemin", "",
 		"file whose bytes arrive on the modem port, for a program that polls it")
+	insert := fs.String("insert", "",
+		"diskette image to put in the internal drive once the frames have "+
+			"run, before typing: for a program that waits for a disk")
 	stopOn := fs.String("stopon", "",
 		"stop as soon as what the raw printer wrote contains this text; "+
 			"fail if it never does")
@@ -126,6 +129,12 @@ func run(name string, args []string) error {
 	}
 
 	runFrames(*frames)
+
+	if *insert != "" && !stopped {
+		if err := m.InsertDiskette(0, *insert); err != nil {
+			return err
+		}
+	}
 
 	if *typed != "" && !stopped {
 		if err := typeText(m, *typed); err != nil {
