@@ -30,6 +30,14 @@ download `cpm68k.dsk` from its assets. It is in izmac's repository too, as
 [Making the CP/M diskette with CP/M Disk Maker](cpm-disk-maker.md) makes
 the same diskette on the Macintosh itself, as on a real Plus.
 
+### On a real Macintosh Plus
+
+Write `cpm68k.dsk` on a real diskette, as [Making the CP/M diskette with
+CP/M Disk Maker](cpm-disk-maker.md) does on the Macintosh itself, for the
+internal drive. Not on a Floppy Emu: it is the external drive, and CP/M
+started from it looks for its drive A: in the internal one. [On a real
+Macintosh Plus](../real-hardware.md) has more.
+
 ## Start it
 
 1. **Start izmac with the diskette**:

@@ -12,6 +12,11 @@ Each page says what you need. Some need nothing but izmac, which downloads the
 ROM and the MacPaint diskette by itself the first time it runs; the rest say
 which disks to download, from izmac's repository or the Internet Archive.
 
+They can be done on a real Macintosh Plus too, with the same disks: each page
+says how under *On a real Macintosh Plus*, and [the page of that
+name](../real-hardware.md) explains the Floppy Emu and the BlueSCSI that put
+the disk images in a real machine.
+
 ## First steps
 
 ### [The 1984 experience](first-steps.md)

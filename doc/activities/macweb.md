@@ -25,6 +25,18 @@ network could serve pages, and reads it on the Plus with MacWeb 0.98a.
   [links.html](listings/macweb/links.html), and save each.
 - **Python 3** on your computer, for its small web server.
 
+### On a real Macintosh Plus
+
+`system7.img` goes on a BlueSCSI, renamed `HD60_512.hda`, and needs a Plus
+with four megabytes, as `-ram 4096` gives izmac. MacWeb goes on a diskette
+that `izmac -persist macweb.hqx` makes, for a Floppy Emu or a real diskette.
+The EN/SC has to be a real one, on the SCSI port beside the BlueSCSI, and
+the addresses are those of your network: where the page types izmac's
+`10.0.2.15` for the Macintosh, `10.0.2.2` for your computer and router, and
+`10.0.2.3` for the name server, use a free address of your network, your
+computer's, your router's and your name server's. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## Serve the site
 
 1. **Start a web server in the folder of the two pages**, in a terminal of

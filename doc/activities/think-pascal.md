@@ -41,6 +41,15 @@ few hundred lines of Pascal, and it plays well in black and white.
 - **A folder to share**, called *For the Mac*, where the program will be
   written, with any text editor of your computer.
 
+### On a real Macintosh Plus
+
+`system6.dsk` and the THINK Pascal diskettes go on a Floppy Emu, or written
+on a real diskette, and the hard disk of [Installing System 6 on a hard
+disk](installing.md) on a BlueSCSI, renamed `HD60_512.hda`. The shared
+folder is izmac's own: on a real Plus, type the program in THINK Pascal's
+editor, or bring it on a diskette that `izmac -persist "For the Mac"` makes
+of the folder. [On a real Macintosh Plus](../real-hardware.md) has more.
+
 ## Install THINK Pascal
 
 1. **Start izmac** with four megabytes, the System diskette, the second

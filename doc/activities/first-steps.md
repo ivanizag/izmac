@@ -19,6 +19,13 @@ archive](https://archive.org/details/mac_rom_archive_-_as_of_8-19-2011) and the
 [MacPaint diskette](https://archive.org/details/mac_Paint_2), both at the
 Internet Archive, and keeps them beside itself for the next time.
 
+### On a real Macintosh Plus
+
+The MacPaint diskette is `Paint_2.dsk`, in [its
+item](https://archive.org/details/mac_Paint_2) of the Internet Archive: put
+it on a Floppy Emu, or written on a real diskette. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## Start the Macintosh
 
 1. Run izmac with no arguments, from a folder of its own:

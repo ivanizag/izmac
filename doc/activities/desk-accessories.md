@@ -23,6 +23,17 @@ from izmac's repository, by opening
 [test_images/system6.img](https://github.com/ivanizag/izmac/blob/main/test_images/system6.img)
 and clicking the download button, *Download raw file*.
 
+### On a real Macintosh Plus
+
+For the System, use the hard disk made in [Installing System 6 on a hard
+disk](installing.md) on izmac, on a BlueSCSI, renamed `HD60_512.hda`; its
+desktop differs from the pictures. `system6.img` itself is a bare volume,
+with no SCSI driver, which izmac makes up: a real Plus takes it only from a
+Floppy Emu in hard disk mode, renamed `system6-hd.dsk`, which then holds
+nothing else. The last section, *With your computer*, is izmac's own: a real
+Plus shares no Clipboard with anything. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## The desk accessories
 
 1. **Start izmac with it**, and wait for the Finder:

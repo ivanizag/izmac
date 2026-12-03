@@ -24,6 +24,12 @@ nothing else, and takes a look around.
   and click *Download raw file*. It is the one of its
   [release](https://github.com/ActionRetro/nugget-linux/releases/tag/v0.5).
 
+### On a real Macintosh Plus
+
+`linux-plus.dsk` goes on a Floppy Emu, or written on a real diskette, in a
+Plus with four megabytes: Nugget Linux needs them all. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## Start it
 
 1. **Start izmac with the diskette, and four megabytes**:

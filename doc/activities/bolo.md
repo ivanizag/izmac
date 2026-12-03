@@ -32,6 +32,15 @@ the screen; those of Grace's are on the right, and say *Grace's Mac*.
 - For StuffIt archives, **unar**, from The Unarchiver: `brew install unar` on
   macOS, `unar` in the package manager of most Linux distributions.
 
+### On a real Macintosh Plus
+
+Two real Macintosh Plus, each with four megabytes, a BlueSCSI with its own
+copy of `system7.img`, renamed `HD60_512.hda`, and a LocalTalk or PhoneNet
+connector on its printer port, with a cable between them. Bolo does not fit
+on a diskette: `izmac -persist bolojolopak.sit` writes out the disk izmac
+unpacks it onto, `izmac_bolo.dsk`, for a Floppy Emu in hard disk mode on
+each. [On a real Macintosh Plus](../real-hardware.md) has more.
+
 ## Start both
 
 1. **Start Ada's Macintosh**, in a terminal:

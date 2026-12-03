@@ -21,6 +21,11 @@ and click *Download raw file*. It is the
 [Multiplan 1.11 diskette](https://archive.org/details/mac_MSMultiplan_1.11) of
 the Internet Archive.
 
+### On a real Macintosh Plus
+
+`multiplan.dsk` goes on a Floppy Emu, or written on a real diskette. [On a
+real Macintosh Plus](../real-hardware.md) has more.
+
 ## Fill it in
 
 1. **Start izmac with the diskette**, and open it:

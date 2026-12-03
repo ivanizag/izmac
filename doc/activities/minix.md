@@ -38,6 +38,17 @@ look around, and writes, compiles and runs a program in C.
   [documentation](https://github.com/macminix/MacMinix/tree/master/docs) in
   the same repository.
 
+### On a real Macintosh Plus
+
+For the System, use the hard disk made in [Installing System 6 on a hard
+disk](installing.md) on izmac, on a BlueSCSI, renamed `HD60_512.hda`; its
+desktop differs from the pictures. `system6.img` itself is a bare volume,
+with no SCSI driver, which izmac makes up: a real Plus takes it only from a
+Floppy Emu in hard disk mode, renamed `system6-hd.dsk`, which then holds
+nothing else. `izmac -persist` with the archive writes out the disk it
+unpacks it onto, `izmac_macminix.dsk`, for a Floppy Emu in hard disk mode.
+[On a real Macintosh Plus](../real-hardware.md) has more.
+
 ## Start MINIX
 
 1. **Start izmac with the System and the archive**, and four megabytes:

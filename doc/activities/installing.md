@@ -35,6 +35,16 @@ This is System 6.0.8, of 1991, installed on an empty hard disk from its four
   [IO.File]::WriteAllBytes("$PWD\blank.img", (New-Object byte[] 20971520))
   ```
 
+### On a real Macintosh Plus
+
+The four diskettes go on a Floppy Emu, or written on a real diskettes, one
+after another as the Installer asks for them. The empty hard disk can be a
+file of zeros on a BlueSCSI, named `HD60_512.hda`; whether HD SC Setup lists
+it as an Apple drive depends on the BlueSCSI and its settings, which its
+wiki covers. Or do this page on izmac, and copy `blank.img` to the BlueSCSI
+afterwards, formatted, with its driver and System on it. [On a real
+Macintosh Plus](../real-hardware.md) has more.
+
 ## Prepare the disk
 
 1. **Start izmac from Utilities 1, with the empty disk**:

@@ -23,6 +23,11 @@ and click *Download raw file*. It is the
 [Microsoft BASIC 2.00 diskette](https://archive.org/details/mac_MSBASIC_2) of
 the Internet Archive.
 
+### On a real Macintosh Plus
+
+`basic.dsk` goes on a Floppy Emu, or written on a real diskette. [On a real
+Macintosh Plus](../real-hardware.md) has more.
+
 ## Start BASIC
 
 1. **Start izmac with the diskette**, and open it:

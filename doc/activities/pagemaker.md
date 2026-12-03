@@ -21,6 +21,14 @@ download **`PageMaker v1.2 (san inc crack).zip`** from its files, and rename
 it **`pagemaker.zip`**. It holds the two diskettes of the program, each as a
 DiskCopy image, and izmac opens it as it is.
 
+### On a real Macintosh Plus
+
+Unzip `pagemaker.zip`: it holds the two diskettes as DiskCopy 4.2 images.
+PageMaker uses both drives, so write the first, *PageMaker Startup*, on a
+real diskette for the internal drive, and put the second on a Floppy Emu or
+another diskette. The page prints on a real ImageWriter or ImageWriter II.
+[On a real Macintosh Plus](../real-hardware.md) has more.
+
 ## Start PageMaker
 
 1. **Start izmac with the zip**:

@@ -26,6 +26,16 @@ its version 2.2.5, of 1994, which still runs on a Plus.
   the Internet Archive. That disk is a 1.44 MB diskette, a kind the Plus's
   drive cannot read, so they were moved to an 800K one.
 
+### On a real Macintosh Plus
+
+For the System, use the hard disk made in [Installing System 6 on a hard
+disk](installing.md) on izmac, on a BlueSCSI, renamed `HD60_512.hda`; its
+desktop differs from the pictures. `system6.img` itself is a bare volume,
+with no SCSI driver, which izmac makes up: a real Plus takes it only from a
+Floppy Emu in hard disk mode, renamed `system6-hd.dsk`, which then holds
+nothing else. `crystalquest.dsk` goes on a Floppy Emu, or written on a real
+diskette. [On a real Macintosh Plus](../real-hardware.md) has more.
+
 ## Play
 
 1. **Start izmac with the System and the diskette**, and open the diskette,

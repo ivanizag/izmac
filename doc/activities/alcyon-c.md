@@ -23,6 +23,12 @@ download `cpm68ksoft.hda` from its assets. It is a hard disk with six CP/M
 drives of software, and CP/M starts from it. [CP/M-68K on the Macintosh
 Plus](cpm.md) has more on CP/M itself.
 
+### On a real Macintosh Plus
+
+`cpm68ksoft.hda` goes on a BlueSCSI, renamed `HD60_512.hda`, and starts CP/M
+with no diskette in the drive. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## The example
 
 1. **Start izmac with the disk**:

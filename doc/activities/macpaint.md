@@ -18,6 +18,14 @@ nothing, the [MacPaint diskette](https://archive.org/details/mac_Paint_2) of the
 Internet Archive, and izmac puts an ImageWriter on the printer port, whose
 pages it writes as images.
 
+### On a real Macintosh Plus
+
+The MacPaint diskette is `Paint_2.dsk`, in [its
+item](https://archive.org/details/mac_Paint_2) of the Internet Archive: put
+it on a Floppy Emu, or written on a real diskette. The drawing prints on a
+real ImageWriter or ImageWriter II on the printer port, on paper. [On a real
+Macintosh Plus](../real-hardware.md) has more.
+
 ## Open MacPaint
 
 1. Run `izmac`, double-click the *Paint* diskette, and double-click **MacPaint**.

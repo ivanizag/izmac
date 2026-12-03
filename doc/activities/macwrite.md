@@ -20,6 +20,12 @@ and click *Download raw file*. It is the
 [MacWrite 4.5 diskette](https://archive.org/details/mac_Disk_Write_2) of the
 Internet Archive.
 
+### On a real Macintosh Plus
+
+`macwrite.dsk` goes on a Floppy Emu, or written on a real diskette. The
+letter prints on a real ImageWriter or ImageWriter II on the printer port,
+on paper. [On a real Macintosh Plus](../real-hardware.md) has more.
+
 ## Write
 
 1. **Start izmac with the diskette**, and open it:

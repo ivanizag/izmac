@@ -31,6 +31,13 @@ izmac's own tests use one, System 7.1.2 on a 4 MB disk, made from the
 Each Macintosh needs a disk of its own: two machines writing to the same file
 would ruin it.
 
+### On a real Macintosh Plus
+
+Two real Macintosh Plus, each with four megabytes and a BlueSCSI with its
+own copy of `system7.img`, renamed `HD60_512.hda`, and a LocalTalk or
+PhoneNet connector on each printer port, with a cable between them. [On a
+real Macintosh Plus](../real-hardware.md) has more.
+
 ## Start both
 
 1. Start Ada's Macintosh, in a terminal:

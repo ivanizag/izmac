@@ -21,6 +21,17 @@ download **`system6.img`** from izmac's repository, by opening
 [test_images/system6.img](https://github.com/ivanizag/izmac/blob/main/test_images/system6.img)
 and clicking *Download raw file*.
 
+### On a real Macintosh Plus
+
+For the System, use the hard disk made in [Installing System 6 on a hard
+disk](installing.md) on izmac, on a BlueSCSI, renamed `HD60_512.hda`; its
+desktop differs from the pictures. `system6.img` itself is a bare volume,
+with no SCSI driver, which izmac makes up: a real Plus takes it only from a
+Floppy Emu in hard disk mode, renamed `system6-hd.dsk`, which then holds
+nothing else. The page gives the machine four megabytes, with `-ram 4096`,
+and the memory it shows is out of those. [On a real Macintosh
+Plus](../real-hardware.md) has more.
+
 ## Turn MultiFinder on
 
 1. **Start izmac with four megabytes**:

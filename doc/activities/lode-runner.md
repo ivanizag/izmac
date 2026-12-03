@@ -20,6 +20,11 @@ and click *Download raw file*. It is the
 [Lode Runner diskette](https://archive.org/details/mac_Lode_Runner) of the
 Internet Archive.
 
+### On a real Macintosh Plus
+
+`loderunner.dsk` goes on a Floppy Emu, or written on a real diskette. [On a
+real Macintosh Plus](../real-hardware.md) has more.
+
 ## Play
 
 1. **Start izmac with the diskette**, and open it:

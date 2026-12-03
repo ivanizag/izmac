@@ -26,6 +26,18 @@ what arrives: what is typed on either computer shows on the other.
 - **`nc`** on your computer. macOS and most Linux have it; on Windows,
   `ncat` comes with [Nmap](https://nmap.org/).
 
+### On a real Macintosh Plus
+
+`system7.img` goes on a BlueSCSI, renamed `HD60_512.hda`, and needs a Plus
+with four megabytes, as `-ram 4096` gives izmac. NCSA Telnet goes on a
+diskette that `izmac -persist telnet.sit.hqx` makes, for a Floppy Emu or a
+real diskette. The EN/SC has to be a real one, on the SCSI port beside the
+BlueSCSI, and the addresses are those of your network: where the page types
+izmac's `10.0.2.15` for the Macintosh, `10.0.2.2` for your computer and
+router, and `10.0.2.3` for the name server, use a free address of your
+network, your computer's, your router's and your name server's. [On a real
+Macintosh Plus](../real-hardware.md) has more.
+
 ## Listen on your computer
 
 1. **Start netcat listening on the port 2323**, in a terminal of your

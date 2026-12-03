@@ -17,6 +17,11 @@ and click *Download raw file*. It is the
 [Dark Castle 1.2 diskette](https://archive.org/details/mac_DarkCastle_1_2) of
 the Internet Archive.
 
+### On a real Macintosh Plus
+
+`darkcastle.dsk` goes on a Floppy Emu, or written on a real diskette. [On a
+real Macintosh Plus](../real-hardware.md) has more.
+
 ## Play
 
 1. **Start izmac with the diskette**:

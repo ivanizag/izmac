@@ -29,6 +29,18 @@ Start izmac with each in turn, `izmac macpaint.dsk`, and so on, and with
 `-ram 4096` for System 7, which needs it. For each, open the startup disk and
 choose the first item of the Apple menu.
 
+### On a real Macintosh Plus
+
+`macpaint.dsk` and `system41.dsk` go on a Floppy Emu, or written on a real
+diskette. For the System, use the hard disk made in [Installing System 6 on
+a hard disk](installing.md) on izmac, on a BlueSCSI, renamed `HD60_512.hda`;
+its desktop differs from the pictures. `system6.img` itself is a bare
+volume, with no SCSI driver, which izmac makes up: a real Plus takes it only
+from a Floppy Emu in hard disk mode, renamed `system6-hd.dsk`, which then
+holds nothing else. `system7.img` goes on a BlueSCSI, renamed
+`HD60_512.hda`, and needs a Plus with four megabytes, as `-ram 4096` gives
+izmac. [On a real Macintosh Plus](../real-hardware.md) has more.
+
 ## 1985: System 2.0
 
 The System of the Macintosh 512K, the year before the Plus, here on a 400K
