@@ -10,8 +10,10 @@ import (
 /*
 typeText types on the keyboard of the machine, one key at a time, letting it
 run a few frames for every press and release so the keyboard driver sees
-them all. A backslash-r or a newline is the Return key, a backslash-w waits
-two seconds, and a caret before a letter holds the Command key around it.
+them all. A backslash-r or a newline is the Return key, a backslash-e is the
+Clear key, which programs that want an escape key take for it, a backslash-w
+waits two seconds, and a caret before a letter holds the Command key around
+it.
 
 {NN} presses the key of key code NN, in hex, whatever the layout, for the
 keys of other keyboards; letters before a colon hold modifiers around it:
@@ -21,6 +23,7 @@ func typeText(m *izmac.Mac, text string) error {
 	codes := izmac.KeyCodes()
 	text = strings.ReplaceAll(text, `\r`, "\r")
 	text = strings.ReplaceAll(text, `\n`, "\r")
+	text = strings.ReplaceAll(text, `\e`, "\x1b")
 
 	press := func(name string, down bool) error {
 		code, ok := codes[name]
@@ -135,7 +138,8 @@ func keyForRune(r rune) (string, bool, bool) {
 	}
 	plain := map[rune]string{
 		' ': "Space", '\r': "Return", '\t': "Tab", '\b': "Backspace",
-		'`': "Backquote", '-': "Minus", '=': "Equal", '[': "LeftBracket",
+		'\x1b': "Clear", '`': "Backquote", '-': "Minus", '=': "Equal",
+		'[': "LeftBracket",
 		']': "RightBracket", '\\': "Backslash", ';': "Semicolon",
 		'\'': "Quote", ',': "Comma", '.': "Period", '/': "Slash",
 	}
