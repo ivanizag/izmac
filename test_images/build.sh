@@ -74,6 +74,11 @@
 #                   MacMinix 1.5.10.7, MINIX 1.5 for the Macintosh, a
 #                   self-extracting Compact Pro archive in BinHex, from the
 #                   macminix/MacMinix repository on GitHub
+#   cpm68k.dsk      CP/M-68K 1.3 for the Macintosh Plus, its boot diskette,
+#                   from the v1.0 release of ivanizag/cpm68kmac on GitHub
+#   cpm68ksoft.zip  the software disk of the same release, a hard disk of
+#                   six CP/M partitions, 72 MB but nearly empty, in a zip,
+#                   which izmac opens as the disk
 #   thinkpascal-1.dsk, thinkpascal-2.dsk
 #                   the first two of the four diskettes of THINK Pascal 4.0,
 #                   the application and its interfaces and libraries, out of
@@ -198,6 +203,11 @@ fetch linux-plus-set.dsk "$NUGGET/linux-plus-set.dsk" \
 	0eea8d7e897be606da064710ba3d56a5d86d7da7d3171f41de5f16661dad41be
 fetch linux-plus-set-2.dsk "$NUGGET/linux-plus-set-2.dsk" \
 	a3f7e4e1066c04ab02bd454f4aa3235f2fd3b61237c81ba86d710c1acee72c01
+CPM68K=https://github.com/ivanizag/cpm68kmac/releases/download/v1.0
+fetch cpm68k.dsk "$CPM68K/cpm68k.dsk" \
+	7a1193a4087bb1829a6e97cb45a2f6628ec430d7e633c65ac0e665fbee05b975
+fetch cpm68ksoft.hda "$CPM68K/cpm68ksoft.hda" \
+	314a8b374ed45a1868fe31ecf30c7a6100302169898154c71ca220b126f2e67d
 fetch macminix.sea.hqx "https://raw.githubusercontent.com/macminix/MacMinix/12262051184fb2fe10ad0a2156546454e38a3e57/distrib/MacMinix_1.5.10.7.sea.hqx" \
 	e634e8e26ab43568fb45d07fda99d69fe0f63303ceb6a8855863c035ad697606
 
@@ -409,6 +419,17 @@ for kind, v, h in ((b'APPLCYQS', 20, 70), (b'QSSNCYQS', 20, 210)):
 open(sys.argv[1], 'wb').write(image)
 PYTHON
 
+echo "cpm68ksoft.zip"
+# Zipped with a fixed date, so that the zip comes out the same every time
+python3 - "$WORK/cpm68ksoft.hda" "$WORK/cpm68ksoft.zip" <<'PYTHON'
+import sys, zipfile
+info = zipfile.ZipInfo('cpm68ksoft.hda', (2026, 1, 1, 0, 0, 0))
+info.compress_type = zipfile.ZIP_DEFLATED
+info.external_attr = 0o644 << 16
+with zipfile.ZipFile(sys.argv[2], 'w') as archive, open(sys.argv[1], 'rb') as disk:
+    archive.writestr(info, disk.read(), compresslevel=9)
+PYTHON
+
 echo "The rest as they are"
 cp "$TOOLS" "$WORK/system-tools.dsk"
 cp "$UTILITIES" "$WORK/utilities-1.dsk"
@@ -425,7 +446,7 @@ for f in system6.dsk system6.img system7.img macplus.rom hddriver.img macpaint.d
 	macwrite.dsk multiplan.dsk basic.dsk hypercard.dsk resedit.sit bolo.sit \
 	loderunner.dsk darkcastle.dsk crystalquest.dsk pagemaker.zip thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip \
 	asante-installer.hqx mactcp.dsk mactcp-ping.sea.bin telnet.sit.hqx macweb.hqx fetch.sit turbogopher.bin \
-	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk macminix.sea.hqx; do
+	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk macminix.sea.hqx cpm68k.dsk cpm68ksoft.zip; do
 	cp "$WORK/$f" "$OUT/$f"
 	chmod 644 "$OUT/$f"
 done

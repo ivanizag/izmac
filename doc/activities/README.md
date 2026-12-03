@@ -236,6 +236,36 @@ mouse, a terminal, a system monitor and a game, on a 68000.
 The two diskettes of Nugget Linux with the EN/SC: the network brought up with
 one command, and your computer reached with ping, wget and nc.
 
+### [CP/M-68K on the Macintosh Plus](cpm.md)
+
+<a href="cpm.md"><img src="images/cpm/dir.png" width="320" alt="CP/M-68K"></a>
+
+Digital Research's CP/M, the system of the business microcomputers before
+MS-DOS, in its version for the 68000, started from a diskette of its own: the
+A> prompt, and a file written in ED, copied with PIP and erased.
+
+### [Writing in WordStar](wordstar.md)
+
+<a href="wordstar.md"><img src="images/wordstar/letter.png" width="320" alt="WordStar"></a>
+
+The word processor of CP/M, a program for the 8080 run by an emulator on the
+68000: a letter typed, wrapped and justified as it goes, and printed on the
+ImageWriter.
+
+### [Programming in C on CP/M-68K](alcyon-c.md)
+
+<a href="alcyon-c.md"><img src="images/alcyon-c/fib.png" width="320" alt="Alcyon C"></a>
+
+Alcyon C, the compiler Digital Research sold with CP/M-68K: the five steps
+from C to a program, and a program of your own written in MicroEMACS.
+
+### [Zork I on CP/M](zork.md)
+
+<a href="zork.md"><img src="images/zork/kitchen.png" width="320" alt="Zork I"></a>
+
+Infocom's adventure of words, in its version for CP/M: the white house, the
+mailbox, the way in round the back, and the game saved and restored.
+
 ## Play
 
 ### [Lode Runner](lode-runner.md)
