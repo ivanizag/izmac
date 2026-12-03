@@ -55,7 +55,9 @@ func (k *ebitenKeyboard) update() {
 			k.m.PutKey(code, true)
 			k.down[key] = true
 		}
-		if inpututil.IsKeyJustReleased(key) {
+		// Only what the machine was told went down: escape closing the
+		// menu, for one, comes up after the menu has let the keyboard go
+		if inpututil.IsKeyJustReleased(key) && k.down[key] {
 			k.m.PutKey(code, false)
 			delete(k.down, key)
 		}
@@ -121,6 +123,11 @@ command key, which is what the fingers reach for, and the alt or option key,
 which is what is left when the host keeps a combination for itself. Command-Q
 and command-tab on macOS never arrive, and on most Linux desktops the super
 key belongs to the window manager, so option is there to type those with.
+
+Escape is sent as the clear key. The Macintosh keyboard has no escape key, and
+programs ported from elsewhere, terminals and CP/M among them, take clear for
+it; the keypads that have no clear key have num lock in its place, which is
+mapped to it as well.
 */
 func buildKeyMap() map[ebiten.Key]uint8 {
 	codes := izmac.KeyCodes()
@@ -173,6 +180,7 @@ func buildKeyMap() map[ebiten.Key]uint8 {
 		ebiten.KeyNumpadDecimal:  "KeypadPeriod",
 		ebiten.KeyNumpadSubtract: "KeypadMinus",
 		ebiten.KeyNumLock:        "Clear",
+		ebiten.KeyEscape:         "Clear",
 		ebiten.KeyNumpadAdd:      "KeypadPlus",
 		ebiten.KeyNumpadMultiply: "KeypadTimes",
 		ebiten.KeyNumpadDivide:   "KeypadSlash",
