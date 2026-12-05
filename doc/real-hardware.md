@@ -116,6 +116,15 @@ starts, and says so.
 A diskette image made from files has no System on it, so it does not start
 the Macintosh: start from another disk, and use it from the Finder.
 
+## The 128K, the 512K and the 512Ke
+
+izmac's `-model` makes it one of the [compact Macintoshes before the
+Plus](models.md), and their disks go the same way on the real machines, with
+less choice: none of them has a SCSI port, so a BlueSCSI is out and diskettes
+are all there is. The 128K and the 512K read 400K diskettes only, and the
+diskettes izmac makes for them with `-persist`, of MFS, are 400K; the 512Ke
+reads 800K ones too.
+
 ## What only izmac does
 
 Some things in the activities are izmac's own, and a real Plus needs real

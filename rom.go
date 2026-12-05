@@ -48,9 +48,10 @@ func ensureRom(config *Configuration, out io.Writer) error {
 	}
 
 	fmt.Fprintf(out, "The ROM file %v is not here.\n", config.RomFile)
-	fmt.Fprintf(out, "  Downloading it from %v\n", defaultRomURL)
+	url := config.machineModel().defaultRomURL
+	fmt.Fprintf(out, "  Downloading it from %v\n", url)
 
-	r, err := storage.DownloadRom(config.RomFile, defaultRomURL)
+	r, err := storage.DownloadRom(config.RomFile, url)
 	if err != nil {
 		return err
 	}

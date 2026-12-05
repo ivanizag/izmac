@@ -586,3 +586,44 @@ func TestAKeptImageThatIsGoneIsMadeAgain(t *testing.T) {
 		t.Errorf("the diskettes are %v, wanted both", second.Diskettes)
 	}
 }
+
+/*
+The same folder kept by a Plus and by a 128K is two diskettes, an HFS one of
+800K and an MFS one of 400K, each found again by its own kind of machine: the
+128K's drive takes no 800K diskette, and the Plus has no use for one without
+folders
+*/
+func TestAFolderIsKeptApartForTheModelsOfMFS(t *testing.T) {
+	folder := writeFolder(t, "Letters", "To Ivan", "Hi.")
+	t.Chdir(t.TempDir())
+
+	for round := 0; round < 2; round++ {
+		for _, c := range []struct {
+			model string
+			image string
+			size  int64
+		}{
+			{ModelPlus, "izmac_Letters.dsk", 800 * 1024},
+			{Model128K, "izmac_Letters (MFS).dsk", 400 * 1024},
+			{Model512K, "izmac_Letters (MFS).dsk", 400 * 1024},
+			{Model512Ke, "izmac_Letters.dsk", 800 * 1024},
+		} {
+			config, _ := persistent()
+			config.Model = c.model
+			if err := config.AddFiles([]string{folder}); err != nil {
+				t.Fatal(err)
+			}
+			if len(config.Diskettes) != 1 || config.Diskettes[0] != c.image {
+				t.Fatalf("round %v: the %v keeps the folder as %v, wanted %v",
+					round, c.model, config.Diskettes, c.image)
+			}
+			info, err := os.Stat(c.image)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if info.Size() != c.size {
+				t.Errorf("%v is %v bytes, wanted %v", c.image, info.Size(), c.size)
+			}
+		}
+	}
+}

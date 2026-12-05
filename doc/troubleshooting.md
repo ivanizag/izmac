@@ -25,15 +25,29 @@ Macintosh, which izmac does not emulate.
 checksum of the rest, and this one does not add up. The file is truncated or
 mangled.
 
-**"is not a known Macintosh Plus ROM".** It checksums correctly but is none of
-the three revisions — most likely a ROM from another Macintosh model.
+**"is not a known Macintosh ROM".** It checksums correctly but is none of
+the three revisions of the Plus ROM nor the two of the 64K ROM of the 128K and
+the 512K — most likely a ROM from another Macintosh model.
+
+**"takes the 64K ROM" or "takes the 128K ROM of the Plus".** The ROM is of
+the other family than `-model` asks for: the 128K and the 512K take the 64K
+ROM, the Plus and the 512Ke the Plus ROM. See [The 128K, the 512K and the
+512Ke](models.md).
 
 **"Warning: ... is not the revision izmac targets".** It will run. Revisions 1
 and 2 have an older SCSI driver that does not expect a disk to report it has
 just been reset, which is what an emulated disk does, so a hard disk may not
 come up. Revision 3, *Loud Harmonicas*, is the one to use.
 
-**"unsupported RAM size".** `-ram` takes `1024` or `4096` and nothing else.
+**"unsupported RAM size".** `-ram` takes `1024` or `4096` and nothing else,
+and the other models only the memory they came with.
+
+**"has no SCSI port".** The 128K, the 512K and the 512Ke take diskettes only:
+no hard disk and no Ethernet adapter.
+
+**"is an 800K diskette, and the drive of this Macintosh takes 400K ones".**
+The 128K and the 512K have the single sided drive. A diskette of the Plus
+needs `-model 512ke` or the Plus.
 
 **An option was ignored.** The options have to come before the file names —
 the first name without a dash ends them. `izmac mydisk.img -speed full` runs

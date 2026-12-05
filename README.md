@@ -55,6 +55,7 @@ More info in the [manual](doc/manual.md) .
 | [Keyboard, mouse and the menu](doc/controls.md) | driving the machine and driving the emulator |
 | [Printing](doc/printing.md) | the ImageWriter on the printer port, and where the pages go |
 | [Ethernet](doc/ethernet.md) | the Asante EN/SC on the SCSI port, and Linux on the Internet |
+| [The 128K, the 512K and the 512Ke](doc/models.md) | the compact Macintoshes before the Plus, with `-model` |
 | [Command line options](doc/options.md) | every option of both frontends |
 | [Speed, the clock and the tracers](doc/advanced.md) | the emulator's own knobs, and the debugging tools |
 | [When something goes wrong](doc/troubleshooting.md) | the failures worth recognising |
@@ -112,8 +113,8 @@ are its tests, and anyone can write more the same way.
 
 
 While runnng, izmac optionally fetches:
-- The ROM from The Internet Archive: [Macintosh ROM archive](https://archive.org/details/mac_rom_archive_-_as_of_8-19-2011)
-- MacPaint 1.5 from The Internet Archive: [MacPaint 1.5 diskette](https://archive.org/details/mac_Paint_2) 
+- The ROM from The Internet Archive: [Macintosh ROM archive](https://archive.org/details/mac_rom_archive_-_as_of_8-19-2011), the 64K one of the 128K or the 512K with `-model`
+- MacPaint 1.5 from The Internet Archive: [MacPaint 1.5 diskette](https://archive.org/details/mac_Paint_2), or for the 128K and the 512K [MacWrite and MacPaint 1.0](https://archive.org/details/AppleMacWriteandPaint)
 - The scsi driver from MrGaaS's github: [blank formatted disks](https://github.com/MrGasS/Blank-SCSI-hard-disk-images-for-Macintosh)
 
 

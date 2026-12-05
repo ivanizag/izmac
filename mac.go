@@ -35,6 +35,9 @@ type Mac struct {
 	scsi         *scsi.Bus
 	iwm          *iwm
 
+	// diskSpeed is the motor of the 400K drive, nil with the 800K one
+	diskSpeed *diskSpeed
+
 	// clipboard is nil when the machine keeps its clipboard to itself
 	clipboard *clipboard
 
@@ -153,6 +156,9 @@ func NewMac(config *Configuration) (*Mac, error) {
 	if err != nil {
 		return nil, err
 	}
+	if err := config.machineModel().checkRom(r); err != nil {
+		return nil, err
+	}
 
 	// The SCSI driver is found once and given to every bare volume on the
 	// bus. A machine with nothing but proper disks on it gets none and
@@ -189,7 +195,9 @@ func NewMac(config *Configuration) (*Mac, error) {
 // it to run code that no real ROM would contain.
 func newMac(config *Configuration, r *storage.Rom, disks []storage.BlockDisk,
 	diskettes []*storage.FloppyDisk) (*Mac, error) {
-	mm := newMemoryManager(config.RamSizeKb, r.Data(), config.hasTracer("floppy"))
+	model := config.machineModel()
+	mm := newMemoryManager(config.ramSizeKb(), r.Data(), config.hasTracer("floppy"))
+	mm.setModel(model)
 	start := config.StartTime
 	if start.IsZero() {
 		start = time.Now()
@@ -199,6 +207,7 @@ func newMac(config *Configuration, r *storage.Rom, disks []storage.BlockDisk,
 	c := component.NewAppleRTC(config.PramFile, config.WallClock, start)
 	c.SetAppleTalk(config.AppleTalk != "")
 	k := newKeyboard()
+	k.model = model.keyboardModel
 	mo := newMouse()
 	so := newSound(mm)
 
@@ -207,7 +216,7 @@ func newMac(config *Configuration, r *storage.Rom, disks []storage.BlockDisk,
 	}
 
 	m := &Mac{
-		Name:           "Macintosh Plus",
+		Name:           model.Name,
 		config:         config,
 		rom:            r,
 		mm:             mm,
@@ -227,6 +236,10 @@ func newMac(config *Configuration, r *storage.Rom, disks []storage.BlockDisk,
 		toolboxTrace:   config.hasTracer("toolbox"),
 		sadMacTrace:    config.hasTracer("sadmac"),
 		halt:           newHaltDetector(haltWindow, haltCycles),
+	}
+
+	if model.drive400K {
+		m.diskSpeed = newDiskSpeed()
 	}
 
 	m.setCycleDuration(config.cycleDurationNs)
@@ -299,6 +312,10 @@ The first one called is the machine having started, with the Finder running.
 const (
 	trapGetNextEvent  = 0xa970
 	trapWaitNextEvent = 0xa860
+
+	// trapAutoPop is the bit 10 of a toolbox trap, which returns to the
+	// caller of the caller
+	trapAutoPop = 0x0400
 )
 
 /*
@@ -320,7 +337,10 @@ to start from at all the machine shows the flashing question mark and the
 diskettes stay out, as they would have been ejected.
 */
 func (m *Mac) insertHeldDiskettes(pc uint32) {
+	// The software of 1984 calls its traps with the auto-pop bit set,
+	// $ad70 for GetNextEvent, which is the same trap
 	opcode := uint16(m.mm.Peek(pc))<<8 | uint16(m.mm.Peek(pc+1))
+	opcode &^= trapAutoPop
 	if opcode != trapGetNextEvent && opcode != trapWaitNextEvent {
 		return
 	}
@@ -736,8 +756,13 @@ are made here and printed there.
 */
 func (m *Mac) Summary() []string {
 	lines := []string{m.rom.String()}
+	if m.config.machineModel().Option != ModelPlus {
+		lines = append(lines, fmt.Sprintf("%v, %vK of RAM", m.Name, m.config.ramSizeKb()))
+	}
 
-	if !isPreferredRom(m.rom) {
+	// The revisions of the Plus ROM differ in their SCSI driver, which is
+	// what makes one of them the one to use. The 64K ROM has no SCSI.
+	if !m.rom.Version().Small && !isPreferredRom(m.rom) {
 		version := m.rom.Version()
 		lines = append(lines, fmt.Sprintf(
 			"Warning: %v is not the revision izmac targets, %v",

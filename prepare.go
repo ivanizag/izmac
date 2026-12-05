@@ -329,7 +329,7 @@ func (c *Configuration) place(filename string, found []unwrap.File, mended bool)
 	}
 
 	if record != nil {
-		record.Sources[sourceKey(filename)] = kept
+		record.Sources[c.keptSource(filename)] = kept
 		if err := record.save(); err != nil {
 			return nil, err
 		}
@@ -355,7 +355,7 @@ func (c *Configuration) persist(filename string, f unwrap.File, several bool,
 			stem += " - " + inner
 		}
 	}
-	name := keptName(persistPrefix+stem, sourceKey(filename), record, used)
+	name := keptName(persistPrefix+stem+c.keptSuffix(), c.keptSource(filename), record, used)
 
 	if _, err := os.Stat(name); err == nil {
 		kind, err := storage.Classify(name)

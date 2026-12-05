@@ -44,6 +44,12 @@ const (
 	// 400K diskette
 	testPaintDiskette = testImages + "/macpaint.dsk"
 
+	// The 64K ROM of the Macintosh 128K, and MacWrite and MacPaint 1.0 with
+	// System 0.97, the diskette the 128K was sold with: the two izmac
+	// downloads for -model 128k, the same files
+	testSmallRom           = testImages + "/mac128k.rom"
+	testWritePaintDiskette = testImages + "/writepaint.dsk"
+
 	// testSystemFourDiskette is System 4.1 and the Finder 5.5 on an 800K
 	// diskette
 	testSystemFourDiskette = testImages + "/system41.dsk"

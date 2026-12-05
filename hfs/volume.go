@@ -546,3 +546,14 @@ func macTime(t time.Time) uint32 {
 	_, zone := t.Zone()
 	return uint32(t.Unix() + int64(zone) + macEpoch)
 }
+
+// MacName is macName for the other file systems of the machine, which take
+// names the same way
+func MacName(name string, longest int) []uint8 {
+	return macName(name, longest)
+}
+
+// MacTime is macTime for the other file systems of the machine
+func MacTime(t time.Time) uint32 {
+	return macTime(t)
+}

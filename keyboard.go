@@ -51,6 +51,10 @@ type keyboard struct {
 	taken    uint8
 	prefixed bool
 
+	// model is what Model Number is answered with, keyboardModel for the
+	// keyboard of the Plus
+	model uint8
+
 	// response is what the keyboard will answer, and delay how many cycles
 	// are left before whatever comes next
 	response uint8
@@ -132,7 +136,7 @@ const (
 )
 
 func newKeyboard() *keyboard {
-	return &keyboard{queue: make([]uint8, 0, keyboardQueueLimit)}
+	return &keyboard{queue: make([]uint8, 0, keyboardQueueLimit), model: keyboardModel}
 }
 
 // PutKey queues a transition. The code is the raw one the keyboard sends,
@@ -164,7 +168,7 @@ func (k *keyboard) putKey(code uint8, down bool) {
 // giveBack puts a transition the Macintosh never got back at the head of the
 // queue, to be reported again, with the prefix it came after
 func (k *keyboard) giveBack(transition uint8) {
-	if transition == keyboardNull || transition == keyboardModel || transition == keyboardAck {
+	if transition == keyboardNull || transition == k.model || transition == keyboardAck {
 		return
 	}
 	if transition == k.taken && k.prefixed {
@@ -182,7 +186,7 @@ func (k *keyboard) command(value uint8) {
 	case keyboardCmdModel:
 		// The keyboard resets itself and reports what it is
 		k.queue = k.queue[:0]
-		k.answer(keyboardModel)
+		k.answer(k.model)
 	case keyboardCmdTest:
 		k.answer(keyboardAck)
 	default:

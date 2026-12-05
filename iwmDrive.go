@@ -91,6 +91,17 @@ type drive struct {
 	published atomic.Pointer[mountedDiskette]
 
 	trace bool
+
+	/*
+		drive400K is the drive of the 128K and the 512K: single sided, and
+		turning at the speed the machine sets on it, rpm, rather than the
+		800K drive that keeps to its own. spinFraction is what is left
+		over of advancing the disk by a fraction of the cycles run.
+		See speed.go.
+	*/
+	drive400K    bool
+	rpm          float64
+	spinFraction float64
 }
 
 // mountedDiskette is the published answer, replaced rather than changed
@@ -100,7 +111,7 @@ type mountedDiskette struct {
 }
 
 func newDrive(name string, trace bool) *drive {
-	return &drive{name: name, trace: trace}
+	return &drive{name: name, trace: trace, rpm: rpmStopped}
 }
 
 // mounted is what a frontend sees in the drive
@@ -128,6 +139,11 @@ func (d *drive) publish() {
 func (d *drive) insert(disk *storage.FloppyDisk) error {
 	if err := d.eject(); err != nil {
 		return err
+	}
+
+	if d.drive400K && disk.Sides() > 1 {
+		return fmt.Errorf("%v is an 800K diskette, and the drive of this "+
+			"Macintosh takes 400K ones", disk.Name())
 	}
 
 	d.disk = disk
@@ -200,7 +216,7 @@ func (d *drive) tick(cycles uint64) {
 	}
 
 	before := d.spinCycles / cyclesPerDiskByte
-	d.spinCycles += cycles
+	d.spinCycles += d.spinAdvance(cycles)
 
 	if d.spinCycles/cyclesPerDiskByte != before {
 		d.byteReady = true
@@ -231,6 +247,11 @@ func (d *drive) readByte() uint8 {
 	}
 	d.byteReady = false
 
+	if !d.readable() {
+		// Too far off the speed for the bits to land in their windows:
+		// what comes off is ones, and never the marks of a field
+		return 0xff
+	}
 	return d.trackData[d.headPosition()]
 }
 
@@ -404,9 +425,11 @@ func (d *drive) sense(selector uint8) bool {
 	case senseDriveInstalled:
 		return false
 	case senseNewInterface:
-		return true
+		// Low on the 400K drive, which is what tells the driver to set
+		// its speed. On it the line is also the drive being there.
+		return !d.drive400K
 	case senseSides:
-		return true
+		return !d.drive400K
 
 	case senseDiskInPlace:
 		return !d.hasDisk()

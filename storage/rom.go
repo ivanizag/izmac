@@ -5,8 +5,12 @@ import (
 	"os"
 )
 
-// RomSize is the size of the Macintosh Plus ROM
-const RomSize = 128 * 1024
+// RomSize is the size of the Macintosh Plus ROM, and SmallRomSize the one of
+// the 128K and the 512K
+const (
+	RomSize      = 128 * 1024
+	SmallRomSize = 64 * 1024
+)
 
 // Rom is a loaded and identified ROM image
 type Rom struct {
@@ -21,6 +25,12 @@ type RomVersion struct {
 	Name     string
 	Nickname string
 	Notes    string
+
+	// Machine is the model the ROM came in
+	Machine string
+
+	// Small is the 64K ROM of the 128K and the 512K
+	Small bool
 }
 
 /*
@@ -31,11 +41,24 @@ and not only to a collector. See doc/plan.md.
 func PlusRomVersions() []RomVersion {
 	return []RomVersion{
 		{Checksum: 0x4d1eeee1, Name: "v1", Nickname: "Lonely Hearts",
-			Notes: "will not boot if an external SCSI drive is powered off"},
+			Notes:   "will not boot if an external SCSI drive is powered off",
+			Machine: "Macintosh Plus"},
 		{Checksum: 0x4d1eeae1, Name: "v2", Nickname: "Lonely Heifers",
-			Notes: "does not expect a Unit Attention on power up or reset"},
+			Notes:   "does not expect a Unit Attention on power up or reset",
+			Machine: "Macintosh Plus"},
 		{Checksum: 0x4d1f8172, Name: "v3", Nickname: "Loud Harmonicas",
-			Notes: ""},
+			Machine: "Macintosh Plus"},
+	}
+}
+
+/*
+The two revisions of the 64K ROM, the one of the 128K and the one the 512K
+came with, which fixed a few bugs of the first. Either runs on either machine.
+*/
+func SmallRomVersions() []RomVersion {
+	return []RomVersion{
+		{Checksum: 0x28ba61ce, Name: "v1", Machine: "Macintosh 128K", Small: true},
+		{Checksum: 0x28ba4e50, Name: "v2", Machine: "Macintosh 512K", Small: true},
 	}
 }
 
@@ -52,9 +75,9 @@ func LoadRom(filename string) (*Rom, error) {
 // parseRom identifies a ROM image by its checksum. The first long of a
 // Macintosh ROM is the checksum of the rest of it.
 func parseRom(data []uint8) (*Rom, error) {
-	if len(data) != RomSize {
-		return nil, fmt.Errorf("the ROM file is %v bytes, a Macintosh Plus ROM is %v",
-			len(data), RomSize)
+	if len(data) != RomSize && len(data) != SmallRomSize {
+		return nil, fmt.Errorf("the ROM file is %v bytes, a Macintosh Plus ROM is %v "+
+			"and one of the 128K and the 512K %v", len(data), RomSize, SmallRomSize)
 	}
 
 	stored := uint32(data[0])<<24 | uint32(data[1])<<16 | uint32(data[2])<<8 | uint32(data[3])
@@ -65,15 +88,15 @@ func parseRom(data []uint8) (*Rom, error) {
 	}
 
 	r := &Rom{data: data, checksum: stored}
-	for _, v := range PlusRomVersions() {
-		if v.Checksum == stored {
+	for _, v := range append(PlusRomVersions(), SmallRomVersions()...) {
+		if v.Checksum == stored && v.Small == (len(data) == SmallRomSize) {
 			r.version = v
 			return r, nil
 		}
 	}
 
-	return nil, fmt.Errorf("0x%08x is not a known Macintosh Plus ROM, izmac needs one of the three revisions",
-		stored)
+	return nil, fmt.Errorf("0x%08x is not a known Macintosh ROM, izmac needs one of the "+
+		"three revisions of the Plus or one of the two of the 128K and the 512K", stored)
 }
 
 // romChecksum adds up the words of the image after the stored checksum,
@@ -110,6 +133,10 @@ func (r *Rom) Version() RomVersion {
 }
 
 func (r *Rom) String() string {
-	return fmt.Sprintf("Macintosh Plus ROM %v '%v', checksum 0x%08x",
-		r.version.Name, r.version.Nickname, r.checksum)
+	if r.version.Nickname == "" {
+		return fmt.Sprintf("%v ROM %v, checksum 0x%08x",
+			r.version.Machine, r.version.Name, r.checksum)
+	}
+	return fmt.Sprintf("%v ROM %v '%v', checksum 0x%08x",
+		r.version.Machine, r.version.Name, r.version.Nickname, r.checksum)
 }

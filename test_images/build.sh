@@ -16,6 +16,15 @@
 #                   the same izmac downloads when it is not given one
 #   macpaint.dsk    MacPaint 1.5 with System 2.0, the diskette izmac starts
 #                   when nothing is named
+#   mac128k.rom, mac512k.rom
+#                   the two revisions of the 64K ROM of the Macintosh 128K and
+#                   512K, from the same archive, the ones izmac downloads for
+#                   -model 128k and -model 512k
+#   system1.dsk     the System Disk of January 1984, System 0.97 and Finder
+#                   1.0, out of a zip of WinWorld's on the Internet Archive
+#   writepaint.dsk  MacWrite and MacPaint 1.0 of January 1984, with the same
+#                   System, out of a 7-Zip archive of WinWorld's on the
+#                   Internet Archive
 #   HD20SC.vhd      the hard disk of the MacPack, a pack of software for the
 #                   Macintosh Plus core of MiSTer: System 6.0.8 and System
 #                   7.1.2 folders, and Apple's partition map and driver
@@ -155,6 +164,14 @@ fetch macplus.rom "$ARCHIVE/mac_rom_archive_-_as_of_8-19-2011/mac_rom_archive_-_
 	dd908e2b65772a6b1f0c859c24e9a0d3dcde17b1c6a24f4abd8955846d7895e7
 fetch macpaint.dsk "$ARCHIVE/mac_Paint_2/Paint_2.dsk" \
 	735b0f5c557937f7177ef64b94d85b702074ef59d71f67c6a0c95c099d99e483
+fetch mac128k.rom "$ARCHIVE/mac_rom_archive_-_as_of_8-19-2011/mac_rom_archive_-_as_of_8-19-2011.zip/28BA61CE%20-%20Macintosh-128k.ROM" \
+	13fe8312cf6167a2bb4351297b48cc1ee29c523b788e58270434742bfeda864c
+fetch mac512k.rom "$ARCHIVE/mac_rom_archive_-_as_of_8-19-2011/mac_rom_archive_-_as_of_8-19-2011.zip/28BA4E50%20-%20Macintosh-512k.ROM" \
+	fe6a1ceff5b3eefe32f20efea967cdf8cd4cada291ede040600e7f6c9e2dfc0e
+fetch System1.zip "$ARCHIVE/apple-mac-os-system-1.0-.-97-finder-1.0-macintosh-system-disk-jan-1984-3.5-400k/Apple%20Mac%20OS%20(System%201.0%20(.97)%20Finder%201.0)%20(Macintosh%20System%20Disk)%20(Jan%201984)%20(3.5-400k).zip" \
+	d3e87b4aca4a320206ecedb9b565842fce51b2fed952c7f6ebc1fbbf041ab7df
+fetch WritePaint.7z "$ARCHIVE/AppleMacWriteandPaint/Apple%20MacWrite%201.0%20(MacPaint%201.0)%20(Jan%201984)%20(3.5-400k).7z" \
+	151a160b8cbf8b9dfc2920a1af3848bc93a443a82cbbdb504969d0ebd17ecb13
 fetch HD20SC.vhd "$MACPACK_ZIP/HD20SC.vhd" \
 	d4b3d697bf36d1fdb5cc1b529ae9bb67ffd34bd8dbd175bac8cdabc6fa2b71ad
 fetch Supplement.vhd "$MACPACK_ZIP/Supplement.vhd" \
@@ -232,6 +249,11 @@ unzip -p "$WORK/DSK.zip" "800K/System608/System Tools.dsk" >"$TOOLS"
 unar -q -o "$WORK/hypercard" "$WORK/HyperCard11.rar" "*/IMG/HyperCard Startup.img" >/dev/null
 find "$WORK/hypercard" -name "HyperCard Startup.img" -exec cp {} "$WORK/hypercard.dsk" \;
 unzip -p "$WORK/ResEdit21.zip" "*/IMG/ResEdit 2.1.sit" >"$WORK/resedit.sit"
+
+# The two diskettes of January 1984, out of their zip and 7-Zip archive
+unzip -p "$WORK/System1.zip" "*/System Disk.img" >"$WORK/system1.dsk"
+unar -q -o "$WORK/writepaint" "$WORK/WritePaint.7z" "*/Write Paint.img" >/dev/null
+find "$WORK/writepaint" -name "Write Paint.img" -exec cp {} "$WORK/writepaint.dsk" \;
 
 # And the first two diskettes of THINK Pascal out of its 7-Zip archive
 unar -q -o "$WORK/thinkpascal" "$WORK/ThinkPascal40.7z" "*/disk01.img" "*/disk02.img" >/dev/null
@@ -449,6 +471,7 @@ cp "$WORK/teachtext" "$WORK/teachtext.bin"
 head -c 65536 "$CACHE/HD20SC.vhd" >"$WORK/hddriver.img"
 
 for f in system6.dsk system6.img system7.img macplus.rom hddriver.img macpaint.dsk teachtext.bin \
+	mac128k.rom mac512k.rom system1.dsk writepaint.dsk \
 	system41.dsk system-tools.dsk utilities-1.dsk utilities-2.dsk printing-tools.dsk \
 	macwrite.dsk multiplan.dsk basic.dsk hypercard.dsk resedit.sit bolo.sit \
 	loderunner.dsk darkcastle.dsk crystalquest.dsk pagemaker.zip thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip \

@@ -61,7 +61,9 @@ The list of activities is linked from the "Things to do" row of
 **The reader and the generator use the same files.** A page's pictures are
 only true if the reader runs what the generator ran. The generator uses only
 two sources:
-- what izmac downloads by itself: the Plus ROM and the MacPaint diskette;
+- what izmac downloads by itself: the Plus ROM and the MacPaint diskette,
+  and for the 128K and the 512K their ROM and the MacWrite and MacPaint 1.0
+  diskette;
 - the images committed in `test_images/`.
 
 Anything an activity needs goes in one of those two before the page is
@@ -91,7 +93,9 @@ written.
   scans of the box beside a StuffIt archive of a disk image, say: izmac goes
   through the layers and leaves out what is not a disk. Try the download
   itself before repackaging anything, and send the reader to it if it works.
-- **Check that it runs on a Plus.** That means:
+- **Check that it runs on a Plus**, or on the model the activity is about,
+  with `-model` (the 128K, the 512K or the 512Ke, see
+  [models.md](../models.md)). On a Plus that means:
   - the 68000;
   - at most 4 MB of memory;
   - System 1 to 7.1;
@@ -338,6 +342,13 @@ for testing and for these pages, and their sources are public archives.
     from the Goodies menu opens it somewhere else.
   - Print Final has no dialog. It draws the page as it prints, which takes
     about forty seconds.
+- **The 128K is slow, and loses what is done too early.** The Finder
+  ignores clicks while it reads the diskette, and MacPaint throws away a click
+  made while it loads a font size. Wait after each step, longer than on a
+  Plus, and look at the pictures.
+- **Finder 1.0 takes a click on the drawing of an icon**, not on the empty
+  corners of its square, nor on its name: aim at the middle of what is drawn,
+  MacPaint's at (108,90) on the Write/Paint diskette.
 - **A double click does not always register** in an application, ResEdit's
   lists and dialogs for one. Use the menu command for opening instead, or
   select and click the dialog's button.

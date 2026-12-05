@@ -224,7 +224,9 @@ izmac System.img ~/Documents/Letters
 
 The new volume is an 800K diskette when everything fits on one, so that it can
 be swapped in and out while the machine runs, and a hard disk with a megabyte
-or so to spare when it does not. A hard disk made this way goes on the bus with
+or so to spare when it does not. On a 128K or a 512K it is a 400K diskette
+of MFS, the flat file system of their ROM: see [The 128K, the 512K and the
+512Ke](models.md). A hard disk made this way goes on the bus with
 a SCSI driver made up in front of it, the way a bare volume does. Neither kind
 is a startup disk: that takes boot blocks, which come with a System and not
 with the files.
