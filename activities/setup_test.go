@@ -49,6 +49,7 @@ const (
 	// downloads for -model 128k, the same files
 	testSmallRom           = testImages + "/mac128k.rom"
 	testWritePaintDiskette = testImages + "/writepaint.dsk"
+	testSystemOneDiskette  = testImages + "/system1.dsk"
 
 	// testSystemFourDiskette is System 4.1 and the Finder 5.5 on an 800K
 	// diskette
