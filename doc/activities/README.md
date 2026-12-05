@@ -28,6 +28,15 @@ diskette, a desktop and a mouse. Open the disk, pull down the menus, try a desk
 accessory, look at a file with Get Info, throw something in the Trash and shut
 the machine down, the way the Finder of 1985 has you do it.
 
+### [The Macintosh 128K](macintosh-128k.md)
+
+<a href="macintosh-128k.md"><img src="images/macintosh-128k/painting.png" width="320" alt="MacPaint 1.0 on the 128K"></a>
+
+izmac as the first Macintosh, of January 1984: 128K of memory, the 64K ROM,
+a 400K drive, and the diskette it was sold with, MacWrite and MacPaint 1.0 with
+the first Finder. And a folder of your computer on a diskette of the flat file
+system it reads.
+
 ### [Desk accessories and the Clipboard](desk-accessories.md)
 
 <a href="desk-accessories.md"><img src="images/desk-accessories/control-panel.png" width="320" alt="The Control Panel"></a>
@@ -44,12 +53,13 @@ One drive and a pile of 800K diskettes: a blank one initialized, a file copied
 from one to another with the Macintosh asking for each in turn, and a diskette
 put away in the Trash.
 
-### [From System 2 to System 7](systems.md)
+### [From System 1 to System 7](systems.md)
 
 <a href="systems.md"><img src="images/systems/system-7-about.png" width="320" alt="About This Macintosh"></a>
 
-The same Macintosh Plus started with four Systems of four periods, from the
-flat diskettes of 1985 to System 7, and what each Finder shows of itself.
+The first System, of 1984, on the 128K it was made for, and then the same
+Macintosh Plus started with four Systems of four periods, from the flat
+diskettes of 1985 to System 7, and what each Finder shows of itself.
 
 ## Work
 

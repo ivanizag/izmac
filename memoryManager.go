@@ -48,6 +48,18 @@ const (
 
 	iwmBase = 0xc0_0000
 	viaBase = 0xe0_0000
+
+	/*
+		viaEnd is where the VIA stops answering. Above it, up to the top of
+		the map, there is nothing to write to: the phase read and the
+		interrupt vectors the processor fetches, which are not memory.
+
+		Finder 1.0 counts on that. It writes a word at $fffffe, two bytes
+		short of a handle it finds empty, and on the board that write goes
+		nowhere. Decoded as the VIA it lands on the port A, puts the screen
+		on its second page, over the heap, and the desktop goes black.
+	*/
+	viaEnd = 0xf0_0000
 )
 
 // memoryManager decodes the address space. It implements iz68000.Memory.
@@ -60,6 +72,16 @@ type memoryManager struct {
 
 	// overlay is the reset time address map, the ROM over the address zero
 	overlay bool
+
+	/*
+		romEnd is where the ROM stops answering, and hasScsi the SCSI chip
+		at scsiBase. The Plus has both as romWindowEnd says. The earlier
+		boards have no SCSI chip and decode the ROM over the whole of its
+		part of the quarter, which is how the Plus ROM in a 512Ke finds out
+		there is no SCSI: the two longs it compares are the same.
+	*/
+	romEnd  uint32
+	hasScsi bool
 
 	// resetAsserted is set when the RESET instruction asserts the reset
 	// line, for the run loop to act on once the instruction has returned.
@@ -116,6 +138,8 @@ func newMemoryManager(ramSizeKb int, romData []uint8, floppyTrace bool) *memoryM
 		ramMask: ramSize - 1,
 		romMask: uint32(len(romData)) - 1,
 		overlay: true,
+		romEnd:  romWindowEnd,
+		hasScsi: true,
 	}
 
 	m.scsi = scsi.NewBus()
@@ -123,6 +147,18 @@ func newMemoryManager(ramSizeKb int, romData []uint8, floppyTrace bool) *memoryM
 	m.iwm = newIwm(floppyTrace)
 
 	return m
+}
+
+// setModel lays the map out as the board of a model has it
+func (m *memoryManager) setModel(model *Model) {
+	m.hasScsi = model.scsi
+	m.romEnd = romWindowEnd
+	if !model.scsi {
+		m.romEnd = overlayRAMBase
+	}
+	for _, d := range m.iwm.drives {
+		d.drive400K = model.drive400K
+	}
 }
 
 // ramTop is the address just past the last byte of RAM. The video and sound
@@ -151,10 +187,10 @@ func (m *memoryManager) Peek(address uint32) uint8 {
 		if m.overlay && address >= overlayRAMBase {
 			return m.ram[address&m.ramMask]
 		}
-		if address < romWindowEnd {
+		if address < m.romEnd {
 			return m.rom[address&m.romMask]
 		}
-		if address >= scsiBase && address < scsiEnd {
+		if m.hasScsi && address >= scsiBase && address < scsiEnd {
 			return m.scsi.Peek(address)
 		}
 		return unmappedValue
@@ -166,7 +202,10 @@ func (m *memoryManager) Peek(address uint32) uint8 {
 		if address < viaBase {
 			return m.iwm.peek(address)
 		}
-		return m.via.peek(address)
+		if address < viaEnd {
+			return m.via.peek(address)
+		}
+		return unmappedValue
 	}
 }
 
@@ -199,7 +238,7 @@ func (m *memoryManager) Poke(address uint32, value uint8) {
 		if m.overlay && address >= overlayRAMBase {
 			m.ram[address&m.ramMask] = value
 			m.notifyWatch(address&m.ramMask, value)
-		} else if address >= scsiBase && address < scsiEnd {
+		} else if m.hasScsi && address >= scsiBase && address < scsiEnd {
 			m.scsi.Poke(address, value)
 		}
 
@@ -210,7 +249,7 @@ func (m *memoryManager) Poke(address uint32, value uint8) {
 	default: // quarterMisc
 		if address < viaBase {
 			m.iwm.poke(address, value)
-		} else {
+		} else if address < viaEnd {
 			m.via.poke(address, value)
 		}
 	}

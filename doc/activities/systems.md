@@ -1,4 +1,4 @@
-# From System 2 to System 7
+# From System 1 to System 7
 
 [Back to the activities](README.md)
 
@@ -8,7 +8,8 @@ out with up to System 7.5. An owner who kept upgrading saw the same machine
 grow folders inside folders, a hard disk, several programs at once, and in
 the end colour menus it could not show, aliases and balloons of help.
 
-This page starts the same Macintosh Plus four times, with a System of each
+This page starts with the first System of all, on the Macintosh 128K it was
+made for, and then the same Macintosh Plus four times, with a System of each
 period, and compares the Finder, the program that is the desktop, and what it
 says about itself.
 
@@ -16,6 +17,10 @@ says about itself.
 
 From izmac's repository, open each of these and click *Download raw file*:
 
+- [system1.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/system1.dsk),
+  the System Disk of January 1984, the [System 1.0
+  diskette](https://archive.org/details/apple-mac-os-system-1.0-.-97-finder-1.0-macintosh-system-disk-jan-1984-3.5-400k)
+  of the Internet Archive;
 - [macpaint.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/macpaint.dsk),
   System 2.0, which izmac also downloads by itself when started with nothing;
 - [system41.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/system41.dsk),
@@ -25,13 +30,16 @@ From izmac's repository, open each of these and click *Download raw file*:
 - [system7.img](https://github.com/ivanizag/izmac/blob/main/test_images/system7.img),
   System 7.1.2.
 
-Start izmac with each in turn, `izmac macpaint.dsk`, and so on, and with
-`-ram 4096` for System 7, which needs it. For each, open the startup disk and
+Start izmac with each in turn, `izmac macpaint.dsk`, and so on, with
+`-model 128k` for the first, `izmac -model 128k system1.dsk`, which makes
+izmac a 128K and downloads its ROM, and with `-ram 4096` for System 7, which
+needs it. For each, open the startup disk and
 choose the first item of the Apple menu.
 
 ### On a real Macintosh Plus
 
-`macpaint.dsk` and `system41.dsk` go on a Floppy Emu, or written on a real
+`system1.dsk` is for a 128K or a 512K, on a Floppy Emu or a real 400K
+diskette. `macpaint.dsk` and `system41.dsk` go on a Floppy Emu, or written on a real
 diskette. For the System, use the hard disk made in [Installing System 6 on
 a hard disk](installing.md) on izmac, on a BlueSCSI, renamed `HD60_512.hda`;
 its desktop differs from the pictures. `system6.img` itself is a bare
@@ -41,13 +49,28 @@ holds nothing else. `system7.img` goes on a BlueSCSI, renamed
 `HD60_512.hda`, and needs a Plus with four megabytes, as `-ram 4096` gives
 izmac. [On a real Macintosh Plus](../real-hardware.md) has more.
 
+## 1984: System 0.97
+
+The System of the first Macintosh, the 128K, on its *System Disk*, started
+here on a 128K, the machine it was made for. The disk is **MFS**, the first
+file system of the Macintosh, which kept all the files of a disk in one list:
+the folders are drawn by the Finder and exist only for it, and the *Empty
+Folder* is there on every disk to make new ones by copying it. The Finder is
+1.0, of the 18th of January 1984, and says only that.
+
+![System 0.97](images/systems/system-1.png)
+
+![About the Finder 1.0](images/systems/system-1-about.png)
+
+[The Macintosh 128K](macintosh-128k.md) goes through it, with MacWrite and
+MacPaint 1.0.
+
 ## 1985: System 2.0
 
 The System of the Macintosh 512K, the year before the Plus, here on a 400K
-diskette with MacPaint. The disk is **MFS**, the first file system
-of the Macintosh, which kept all the files of a disk in one list: the folders
-are drawn by the Finder and exist only for it. The Finder 4.1 is by Bruce Horn
-and Steve Capps, who wrote the first one.
+diskette with MacPaint, on the Plus. The disk is still MFS. The Finder 4.1 is
+by Bruce Horn and Steve Capps, who wrote the first one, and its About box
+now names them and the memory of the machine.
 
 ![System 2.0](images/systems/system-2.png)
 

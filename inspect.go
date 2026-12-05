@@ -53,7 +53,7 @@ func (m *Mac) Peek(address uint32) uint8 {
 	address &= addressMask
 	switch address >> 22 {
 	case quarterRAM, quarterROM:
-		if address>>22 == quarterROM && address >= romWindowEnd {
+		if address>>22 == quarterROM && address >= m.mm.romEnd {
 			return 0
 		}
 		return m.mm.Peek(address)

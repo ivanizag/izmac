@@ -18,8 +18,13 @@ import (
 // Configuration holds the settings of an emulated machine. It is passed to
 // NewMac() and not modified afterwards.
 type Configuration struct {
-	// RomFile is the path to a 128Kb Macintosh Plus ROM image. It has no
-	// default: the ROM is copyrighted and can not be distributed.
+	// Model is the machine, one of ModelPlus, Model512Ke, Model512K and
+	// Model128K. Empty is the Plus.
+	Model string
+
+	// RomFile is the path to the ROM image, the 128Kb one of the Plus or
+	// the 64Kb one of the 128K and the 512K. It has no default: the ROM is
+	// copyrighted and can not be distributed.
 	RomFile string
 
 	// DiskFiles are the disk images attached to the SCSI bus, in the order
@@ -67,7 +72,8 @@ type Configuration struct {
 	*/
 	StartTime time.Time
 
-	// RamSizeKb is the size of the RAM, 1024 or 4096
+	// RamSizeKb is the size of the RAM: 1024 or 4096 on the Plus, 512 on
+	// the 512K and the 512Ke, 128 on the 128K. Zero is the model's own.
 	RamSizeKb int
 
 	// Clipboard shares the clipboard of the machine with the one of the
@@ -138,6 +144,9 @@ type Configuration struct {
 	// Profile activates the CPU profiler
 	Profile bool
 
+	// model is Model as the machine takes it, set by Validate
+	model *Model
+
 	// romIsDefault tells that no ROM was named, so the default one can be
 	// downloaded if it is not on the working directory
 	romIsDefault bool
@@ -170,8 +179,7 @@ type Configuration struct {
 const (
 	// defaultPramFile, and the two below, carry the izmac_ prefix that
 	// everything izmac writes for itself carries. See defaultRomFile.
-	defaultPramFile  = "izmac_pram.bin"
-	defaultRamSizeKb = 1024
+	defaultPramFile = "izmac_pram.bin"
 
 	// startTimeLayout is how -starttime is written
 	startTimeLayout = "2006-01-02 15:04:05"
@@ -230,27 +238,36 @@ const (
 		defaultDisketteURL is MacPaint 1.5, a 400Kb startup diskette with
 		System 2.0 and Finder 4.1 on it, kept at the Internet Archive.
 
-		The version matters. The MacPaint 1.0 diskette of the same
-		collection carries the System .97 of January 1984, which is the
-		software of the 128K Macintosh and does not run on this machine: it
-		reads its boot blocks, puts up the smiling Macintosh and then
-		crashes into a screen of noise. 1.5 is the earliest one that comes
-		up on a Plus.
+		It is the MacPaint of the years of the Plus. The 128K and the 512K
+		start the diskette they were sold with instead, below. (That one,
+		with System 0.97, was once taken not to run on a Plus: it went to a
+		screen of noise, which turned out to be izmac's, the VIA answering
+		above $efffff, where Finder 1.0 writes. See memoryManager.go.)
 	*/
 	defaultDisketteURL = "https://archive.org/download/mac_Paint_2/Paint_2.dsk"
+
+	/*
+		earlyDisketteFile and earlyDisketteURL are what the 128K and the
+		512K start instead: the diskette they were sold with, MacWrite and
+		MacPaint 1.0 with System 0.97 and Finder 1.0, of January 1984. The
+		Internet Archive keeps it in a 7-Zip archive, and serves the image
+		inside it as a file of its own.
+	*/
+	earlyDisketteFile = "izmac_writepaint.dsk"
+	earlyDisketteURL  = "https://archive.org/download/AppleMacWriteandPaint/" +
+		"Apple%20MacWrite%201.0%20(MacPaint%201.0)%20(Jan%201984)%20(3.5-400k).7z/" +
+		"Apple%20MacWrite%201.0%20(MacPaint%201.0)%20(Jan%201984)%20(3.5-400k)%2F" +
+		"Write%20Paint.img"
 )
 
 // NewConfiguration returns the default configuration
 func NewConfiguration() *Configuration {
 	c := &Configuration{
-		PramFile:      defaultPramFile,
-		RamSizeKb:     defaultRamSizeKb,
 		Speed:         SpeedPlus,
 		Mouse:         MouseAbsolute,
 		Clipboard:     true,
 		Printer:       PrinterImageWriter,
 		PrinterPort:   "",
-		disketteFile:  defaultDisketteFile,
 		absoluteMouse: true,
 		Messages:      os.Stdout,
 	}
@@ -412,7 +429,8 @@ ensureStartupDiskette gives the machine something to boot when the command
 line named no image at all, which would otherwise leave it sitting on the
 blinking diskette forever. What is fetched is MacPaint 1.5, a startup
 diskette carrying a System, a Finder and the program the machine was sold on,
-and it goes in the internal drive.
+and it goes in the internal drive. The 128K and the 512K get the diskette of
+their own year instead, MacWrite and MacPaint 1.0.
 
 It is kept on the working directory the way the ROM and the driver are, so
 the download happens once. Naming any image, a hard disk or a diskette, is
@@ -423,12 +441,17 @@ func (c *Configuration) ensureStartupDiskette(out io.Writer) error {
 		return nil
 	}
 
+	model := c.machineModel()
+	if c.disketteFile == "" {
+		c.disketteFile = model.disketteFile
+	}
+
 	if _, err := os.Stat(c.disketteFile); err != nil {
 		fmt.Fprintf(out, "No disk image was given, and %v is not here.\n",
 			c.disketteFile)
-		fmt.Fprintf(out, "  Downloading MacPaint from %v\n", defaultDisketteURL)
+		fmt.Fprintf(out, "  Downloading %v from %v\n", model.disketteName, model.disketteURL)
 
-		diskette, err := storage.DownloadDiskette(c.disketteFile, defaultDisketteURL)
+		diskette, err := storage.DownloadDiskette(c.disketteFile, model.disketteURL)
 		if err != nil {
 			return err
 		}
@@ -457,9 +480,15 @@ func (l *stringList) Set(value string) error {
 
 // AddFlags registers the machine options on a FlagSet
 func (c *Configuration) AddFlags(fs *flag.FlagSet) {
+	fs.StringVar(&c.Model, "model", c.Model,
+		"the Macintosh to be: "+modelOptions()+". The 512Ke has the ROM "+
+			"and the 800K drive of the Plus and no SCSI port; the 128K "+
+			"and the 512K have the 64K ROM, the 400K drive and MFS")
 	fs.StringVar(&c.RomFile, "rom", c.RomFile,
-		"path to the Macintosh Plus ROM image, 128Kb. Downloaded to "+
-			defaultRomFile+" if not given and not already there")
+		"path to the ROM image, 128Kb for the Plus and the 512Ke, 64Kb for "+
+			"the 128K and the 512K. Downloaded to "+defaultRomFile+
+			", or izmac_128k.rom and izmac_512k.rom, if not given and "+
+			"not already there")
 	fs.Var((*stringList)(&c.DiskFiles), "hd",
 		"hard disk image to attach to the SCSI bus, or an archive holding "+
 			"one, repeat for more than one")
@@ -478,7 +507,9 @@ func (c *Configuration) AddFlags(fs *flag.FlagSet) {
 			"bare volume, an image with no partition map on it. Nothing is "+
 			"written to either")
 	fs.StringVar(&c.PramFile, "pram", c.PramFile,
-		"path to the file where the parameter RAM is persisted")
+		"path to the file where the parameter RAM is persisted: "+
+			defaultPramFile+" on the Plus, and one for each other model, "+
+			"izmac_pram_128k.bin and the like, if not given")
 	fs.BoolVar(&c.WallClock, "wallclock", c.WallClock,
 		"read the clock from the host every time instead of counting "+
 			"emulated seconds from it. Never drifts, but the date can "+
@@ -496,7 +527,8 @@ func (c *Configuration) AddFlags(fs *flag.FlagSet) {
 			return nil
 		})
 	fs.IntVar(&c.RamSizeKb, "ram", c.RamSizeKb,
-		"RAM size in Kb, 1024 or 4096")
+		"RAM size in Kb, 1024 or 4096 on the Plus, 1024 unless given. The "+
+			"other models have what they came with")
 	fs.BoolVar(&c.Clipboard, "clipboard", c.Clipboard,
 		"share the clipboard with the host, so that a copy on the machine "+
 			"can be pasted on the host and the other way round. "+
@@ -546,13 +578,26 @@ func (c *Configuration) AddFlags(fs *flag.FlagSet) {
 
 // Validate checks the configuration once the flags are parsed
 func (c *Configuration) Validate() error {
+	model, err := findModel(c.Model)
+	if err != nil {
+		return err
+	}
+	c.model = model
+
 	if c.RomFile == "" {
 		// No ROM was named, take the default one and allow downloading it
-		c.RomFile = defaultRomFile
+		c.RomFile = model.defaultRomFile
 		c.romIsDefault = true
 	}
-	if c.RamSizeKb != 1024 && c.RamSizeKb != 4096 {
-		return fmt.Errorf("unsupported RAM size %vKb, use 1024 or 4096", c.RamSizeKb)
+	if c.PramFile == "" {
+		c.PramFile = model.pramFile
+	}
+	if c.RamSizeKb == 0 {
+		c.RamSizeKb = model.defaultRam()
+	}
+	if !model.takesRam(c.RamSizeKb) {
+		return fmt.Errorf("unsupported RAM size %vKb for the %v, use %v",
+			c.RamSizeKb, model.Name, model.ramList())
 	}
 	if c.WallClock && !c.StartTime.IsZero() {
 		return errors.New("a clock reading the host can not start at another time: " +
@@ -560,7 +605,6 @@ func (c *Configuration) Validate() error {
 	}
 
 	// The images named with -hd and -floppy can be archives too
-	var err error
 	c.DiskFiles, err = c.expand(c.DiskFiles, scsi.TargetCount, "the SCSI bus is full")
 	if err != nil {
 		return err
@@ -568,6 +612,14 @@ func (c *Configuration) Validate() error {
 	c.Diskettes, err = c.expand(c.Diskettes, DriveCount, "both drives are taken")
 	if err != nil {
 		return err
+	}
+
+	if !model.scsi && len(c.DiskFiles) > 0 {
+		return fmt.Errorf("the %v has no SCSI port for %v: it takes diskettes only",
+			model.Name, listNames(c.DiskFiles))
+	}
+	if !model.scsi && c.Ethernet != "" {
+		return fmt.Errorf("the %v has no SCSI port for the Ethernet adapter", model.Name)
 	}
 
 	if len(c.DiskFiles) > scsi.TargetCount {
@@ -608,6 +660,29 @@ func (c *Configuration) Validate() error {
 	}
 
 	return c.parseSpeed()
+}
+
+/*
+machineModel is the model the machine is built as: the one Validate found, or
+the one named when the configuration was never validated, as the tests that
+build a machine directly do
+*/
+func (c *Configuration) machineModel() *Model {
+	if c.model != nil {
+		return c.model
+	}
+	if model, err := findModel(c.Model); err == nil {
+		return model
+	}
+	return models[0]
+}
+
+// ramSizeKb is the RAM the machine is given
+func (c *Configuration) ramSizeKb() int {
+	if c.RamSizeKb == 0 {
+		return c.machineModel().defaultRam()
+	}
+	return c.RamSizeKb
 }
 
 // parseMouse turns the mouse option into the one thing the machine takes from

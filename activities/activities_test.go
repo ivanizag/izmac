@@ -40,6 +40,7 @@ func TestActivityScreenshots(t *testing.T) {
 	t.Run("wordstar", wordStarScreenshots)
 	t.Run("zork", zorkScreenshots)
 	t.Run("alcyon-c", alcyonCScreenshots)
+	t.Run("macintosh-128k", macintosh128KScreenshots)
 	t.Run("macwrite", macWriteScreenshots)
 	t.Run("spreadsheet", spreadsheetScreenshots)
 	t.Run("basic", basicScreenshots)

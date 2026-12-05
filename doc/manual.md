@@ -6,6 +6,10 @@ white screen, two 800K diskette drives and a SCSI bus. izmac runs the real
 ROM and the real software, and what you get on the screen is what the machine
 put there.
 
+With `-model` it is one of the compact Macintoshes before it instead: the
+128K and the 512K of 1984, or the 512Ke. [The 128K, the 512K and the
+512Ke](models.md) has what changes.
+
 This manual is in seven parts. If you have never used a Macintosh of that age,
 read the first two and stop; the rest is there when you want it.
 
@@ -20,6 +24,7 @@ read the first two and stop; the rest is there when you want it.
 | [Command line options](options.md) | every option of both frontends |
 | [Speed, the clock and the tracers](advanced.md) | the emulator's own knobs, and the debugging tools |
 | [When something goes wrong](troubleshooting.md) | the failures worth recognising |
+| [The 128K, the 512K and the 512Ke](models.md) | the compact Macintoshes before the Plus, with `-model` |
 | [On a real Macintosh Plus](real-hardware.md) | the same disks on the real machine: Floppy Emu, BlueSCSI, and what only izmac does |
 | [Things to do](activities/README.md) | what using a Macintosh Plus was like, step by step |
 
@@ -210,12 +215,12 @@ Everything goes in the directory you ran it from:
 
 | File | What it is |
 |---|---|
-| `izmac_default.rom` | the ROM, if izmac had to download one |
-| `izmac_macpaint.dsk` | the MacPaint diskette, if izmac had to download one because you named no image |
-| `izmac_pram.bin` | the parameter RAM, which is where the machine keeps the date, the volume and the desktop settings between runs. Change it with `-pram` |
+| `izmac_default.rom` | the ROM, if izmac had to download one. `izmac_128k.rom` and `izmac_512k.rom` are the ones of the [128K and the 512K](models.md) |
+| `izmac_macpaint.dsk` | the MacPaint diskette, if izmac had to download one because you named no image. `izmac_writepaint.dsk` is the one of the 128K and the 512K, MacWrite and MacPaint 1.0 |
+| `izmac_pram.bin` | the parameter RAM, which is where the machine keeps the date, the volume and the desktop settings between runs. Change it with `-pram`. The other models keep theirs apart, in `izmac_pram_512ke.bin`, `izmac_pram_512k.bin` and `izmac_pram_128k.bin` |
 | `izmac_<date>-<time>.png` | a screenshot, when you ask for one with F12 or from the menu |
 | `izmac_page_<n>.png` | a page the machine printed. Change it with `-printerfile`, or turn the printer off with `-printer none` |
-| `izmac_<name>.dsk` | a disk image unpacked out of an archive, or made for a folder or loose files, kept because you asked for it with `-persist` |
+| `izmac_<name>.dsk` | a disk image unpacked out of an archive, or made for a folder or loose files, kept because you asked for it with `-persist`. A 128K or a 512K keeps its own, `izmac_<name> (MFS).dsk` |
 | `izmac_kept.json` | which of those kept images came from which archive, folder or file, so that the next run goes straight to them |
 
 Your disk images are written in place, so what the Macintosh saves stays

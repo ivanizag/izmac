@@ -83,6 +83,24 @@ func (r *keptRecord) owner(image string) (string, bool) {
 	return "", false
 }
 
+/*
+keptSource is how a source is known in the record by this machine. The 128K
+and the 512K put loose files on MFS diskettes of 400K, and the other models on
+HFS ones, so what one keeps of a folder is no use to the other: what they keep
+is kept apart, with keptSuffix on the record and on the names of the images.
+*/
+func (c *Configuration) keptSource(filename string) string {
+	return sourceKey(filename) + c.keptSuffix()
+}
+
+// keptSuffix sets apart what the models of MFS keep
+func (c *Configuration) keptSuffix() string {
+	if c.machineModel().mfs() {
+		return " (MFS)"
+	}
+	return ""
+}
+
 // sourceKey is how a source is known in the record
 func sourceKey(filename string) string {
 	if absolute, err := filepath.Abs(filename); err == nil {
@@ -102,7 +120,7 @@ func (c *Configuration) keptImages(filename string) ([]preparedImage, bool, erro
 		return nil, false, err
 	}
 
-	kept := record.Sources[sourceKey(filename)]
+	kept := record.Sources[c.keptSource(filename)]
 	if len(kept) == 0 {
 		return nil, false, nil
 	}

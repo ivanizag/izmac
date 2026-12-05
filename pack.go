@@ -5,6 +5,7 @@ import (
 	"fmt"
 
 	"github.com/ivanizag/izmac/hfs"
+	"github.com/ivanizag/izmac/mfs"
 	"github.com/ivanizag/izmac/unwrap"
 )
 
@@ -50,6 +51,19 @@ func (c *Configuration) packVolume(name string, files []unwrap.File) (unwrap.Fil
 			Flags:    f.Flags,
 			Modified: f.Modified,
 		})
+	}
+
+	// The 128K and the 512K read MFS, and 400K diskettes, and nothing
+	// bigger can go anywhere on them
+	if model := c.machineModel(); model.mfs() {
+		image, err := mfs.Build(name, root, int64(model.disketteSize()))
+		if err != nil {
+			return unwrap.File{}, fmt.Errorf("can not put the files of %v on a "+
+				"diskette of the %v: %w", name, model.Name, err)
+		}
+		fmt.Fprintf(c.out(), "  Packing %v %v on a new 400K MFS diskette, %v\n",
+			root.Count(), plural(root.Count(), "file", "files"), name)
+		return unwrap.File{Name: name, Data: image}, nil
 	}
 
 	image, err := hfs.Build(name, root, packedDisketteSize)

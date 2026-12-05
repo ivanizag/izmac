@@ -12,7 +12,13 @@ import (
 // identifies as any of the known revisions without shipping a copyrighted
 // ROM.
 func buildTestRom(checksum uint32) []uint8 {
-	data := make([]uint8, RomSize)
+	return buildSizedTestRom(RomSize, checksum)
+}
+
+// buildSizedTestRom is buildTestRom for a ROM of another size, the 64K one of
+// the 128K and the 512K
+func buildSizedTestRom(size int, checksum uint32) []uint8 {
+	data := make([]uint8, size)
 
 	data[0] = uint8(checksum >> 24)
 	data[1] = uint8(checksum >> 16)
@@ -90,8 +96,47 @@ func TestLoadRomRejectsACorruptImage(t *testing.T) {
 }
 
 func TestLoadRomRejectsTheWrongSize(t *testing.T) {
-	_, err := LoadRom(writeTestRom(t, make([]uint8, 64*1024)))
+	_, err := LoadRom(writeTestRom(t, make([]uint8, 32*1024)))
 	if err == nil {
 		t.Error("a ROM of the wrong size was accepted")
+	}
+}
+
+// The two revisions of the 64K ROM, of the 128K and the 512K, are known too,
+// and told apart from those of the Plus
+func TestLoadRomIdentifiesTheSmallRoms(t *testing.T) {
+	for _, v := range SmallRomVersions() {
+		r, err := LoadRom(writeTestRom(t, buildSizedTestRom(SmallRomSize, v.Checksum)))
+		if err != nil {
+			t.Fatalf("%v: %v", v.Machine, err)
+		}
+		if !r.Version().Small || r.Version().Machine != v.Machine {
+			t.Errorf("identified 0x%08x as %+v, wanted the ROM of the %v",
+				v.Checksum, r.Version(), v.Machine)
+		}
+	}
+}
+
+// A checksum of the 64K ROM on an image of 128K is not that ROM
+func TestLoadRomTakesTheSizeWithTheChecksum(t *testing.T) {
+	data := buildTestRom(SmallRomVersions()[0].Checksum)
+	if _, err := LoadRom(writeTestRom(t, data)); err == nil {
+		t.Error("a 128K image with the checksum of the 64K ROM was accepted")
+	}
+}
+
+// And the real ones, which are in the test images
+func TestTheSmallRomsOfTheTestImages(t *testing.T) {
+	for name, machine := range map[string]string{
+		"../test_images/mac128k.rom": "Macintosh 128K",
+		"../test_images/mac512k.rom": "Macintosh 512K",
+	} {
+		r, err := LoadRom(name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if r.Version().Machine != machine {
+			t.Errorf("%v is the ROM of the %v, wanted the %v", name, r.Version().Machine, machine)
+		}
 	}
 }

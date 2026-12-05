@@ -12,6 +12,7 @@ test changes them: each machine gets a copy of its own.
 | `system6.img` | 2M | System 6.0.8 on a bare HFS volume, no partition map and no driver, with the desk accessories in its System: Alarm Clock, Calculator, Chooser, Control Panel, Find File, Key Caps and Scrapbook, the Key Layout Key Caps needs, the Keyboard, Mouse and Sound control panels, and the ImageWriter driver. TeachText, *Read Me* and an empty folder |
 | `system7.img` | 4M | System 7.1.2 on a partitioned disk with the Apple driver. Chooser, Note Pad, Calculator, Key Caps and Scrapbook; AppleShare and File Sharing, with Sharing Setup and Users & Groups; TeachText, *Read Me* and a folder, *Shared* |
 | `macpaint.dsk` | 400K | MacPaint 1.5 with System 2.0 and Finder 4.1, the diskette izmac starts when nothing is named |
+| `mac128k.rom`, `mac512k.rom` | 64K each | The two revisions of the 64K ROM of the Macintosh 128K and 512K, checksums 28BA61CE and 28BA4E50, the ones izmac downloads for `-model 128k` and `-model 512k` |
 | `system41.dsk` | 800K | System 4.1 and the Finder 5.5, of 1987, on a startup diskette and nothing else |
 | `teachtext.bin` | 19K | TeachText in MacBinary, an application as the archives keep them |
 | `hddriver.img` | 64K | The start of a disk formatted by Apple's HD SC Setup, its partition map and driver: the SCSI driver a bare volume such as `system6.img` borrows |
@@ -41,6 +42,8 @@ so that the pictures it shows are what the reader will see:
 | `telnet.sit.hqx` | 168K | NCSA Telnet 2.6, in StuffIt in BinHex, which izmac opens as a diskette with its files |
 | `macweb.hqx` | 244K | MacWeb 0.98a, the browser of EINet, in BinHex |
 | `fetch.sit` | 480K | Fetch 3.0.3, the FTP program of Dartmouth College, in StuffIt, which izmac unpacks onto a disk of its own |
+| `system1.dsk` | 400K | The System Disk of January 1984, System 0.97 and Finder 1.0, as WinWorld keeps it |
+| `writepaint.dsk` | 400K | MacWrite and MacPaint 1.0, of January 1984, with the same System, the diskette sold with the Macintosh 128K, and the one izmac starts on the 128K and the 512K when nothing is named |
 | `cpm68k.dsk` | 800K | CP/M-68K 1.3 for the Macintosh Plus, the boot diskette of the v1.0 release of [cpm68kmac](https://github.com/ivanizag/cpm68kmac), with DRI's utilities, MicroEMACS and TE |
 | `cpm68ksoft.zip` | 3.0M | the software disk of the same release, `cpm68ksoft.hda`, a bootable 72M hard disk of six CP/M partitions, zipped: DRI's tools, editors, languages, WordStar, dBASE II and games |
 | `cpm68kdiskmaker.zip` | 620K | the hard disk of the same release, `cpm68kdiskmaker.hda`, 20M, zipped: System 6.0.8 and CP/M Disk Maker, which writes the CP/M boot diskette on an 800K floppy |

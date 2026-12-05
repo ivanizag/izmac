@@ -475,3 +475,9 @@ func interleavedOrder(sectors int) []int {
 
 	return order
 }
+
+// TrackBytes is how long a track is in bytes as the drive reads it, which is
+// how long it takes to go round once at 128 cycles a byte
+func TrackBytes(track int) int {
+	return SectorsInTrack(track) * bytesPerSector
+}

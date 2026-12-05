@@ -286,6 +286,7 @@ func (m *Mac) lineTick() {
 	// The sound takes one word of its buffer for every scan line, drawn or
 	// not, which is what makes the rate come out at 22254 a second
 	m.sound.tick(m.line)
+	m.pwmTick()
 
 	// Frames that came in from the network go on the wire, a scan line at
 	// most after they arrived, which is 45µs
