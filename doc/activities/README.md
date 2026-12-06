@@ -267,6 +267,14 @@ How a real Plus gets the CP/M diskette with no other computer to write it: a
 hard disk with System 6 and CP/M Disk Maker, which formats a blank diskette,
 writes CP/M on it and checks it.
 
+### [CP/M-68K on the Macintosh 128K](cpm-128k.md)
+
+<a href="cpm-128k.md"><img src="images/cpm-128k/drive-b.png" width="320" alt="CP/M-68K on the 128K"></a>
+
+The 400K CP/M diskette of cpm68kmac v1.1 on the first Macintosh, with about
+40K for the programs: a blank diskette in the second drive made a CP/M disk,
+a file written on it, and a program copied there and run from it.
+
 ### [Writing in WordStar](wordstar.md)
 
 <a href="wordstar.md"><img src="images/wordstar/letter.png" width="320" alt="WordStar"></a>

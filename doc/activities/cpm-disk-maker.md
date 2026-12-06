@@ -22,8 +22,8 @@ pictures were made, and then starts CP/M from the diskette made.
 - **A BlueSCSI**, or another SCSI disk emulator that keeps disk images on an
   SD card, on the SCSI port of the Plus.
 - **`cpm68kdiskmaker.hda`**, the hard disk with System 6.0.8 and CP/M Disk
-  Maker, from the v1.0 release of cpm68kmac: open
-  [its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.0)
+  Maker, from the v1.1 release of cpm68kmac: open
+  [its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1)
   and download `cpm68kdiskmaker.hda` from its assets. **Copy it to the SD
   card, renamed `HD60_512.hda`.** The BlueSCSI takes the disk's place on the
   bus from the name: `HD` for a hard disk, `6` for its SCSI ID, `0` for its
@@ -37,7 +37,7 @@ pictures were made, and then starts CP/M from the diskette made.
 ### On izmac
 
 - **`cpm68kdiskmaker.hda`**, downloaded from
-  [the release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.0) as
+  [the release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1) as
   above.
 - **A blank diskette**, `mycpm.dsk`, a file of 800K of zeros, made in a
   terminal of your computer:

@@ -84,7 +84,9 @@
 #                   self-extracting Compact Pro archive in BinHex, from the
 #                   macminix/MacMinix repository on GitHub
 #   cpm68k.dsk      CP/M-68K 1.3 for the Macintosh Plus, its boot diskette,
-#                   from the v1.0 release of ivanizag/cpm68kmac on GitHub
+#                   from the v1.1 release of ivanizag/cpm68kmac on GitHub
+#   cpm68k400.dsk   the 400K boot diskette of CP/M-68K for the Macintosh 128K
+#                   and 512K, from the v1.1 release of the same repository
 #   cpm68ksoft.zip  the software disk of the same release, a hard disk of
 #                   six CP/M partitions, 72 MB but nearly empty, in a zip,
 #                   which izmac opens as the disk
@@ -223,13 +225,15 @@ fetch linux-plus-set.dsk "$NUGGET/linux-plus-set.dsk" \
 	0eea8d7e897be606da064710ba3d56a5d86d7da7d3171f41de5f16661dad41be
 fetch linux-plus-set-2.dsk "$NUGGET/linux-plus-set-2.dsk" \
 	a3f7e4e1066c04ab02bd454f4aa3235f2fd3b61237c81ba86d710c1acee72c01
-CPM68K=https://github.com/ivanizag/cpm68kmac/releases/download/v1.0
+CPM68K=https://github.com/ivanizag/cpm68kmac/releases/download/v1.1
 fetch cpm68k.dsk "$CPM68K/cpm68k.dsk" \
-	7a1193a4087bb1829a6e97cb45a2f6628ec430d7e633c65ac0e665fbee05b975
+	30f44a49174e926ce1d9d3b7b2812771f19b2499afb1c28bf4834490c0e52b70
+fetch cpm68k400.dsk "$CPM68K/cpm68k400.dsk" \
+	2e1ac65a677c53175bee5418ffe88f5e03dbd6865a5bb5449c93c4a8a559bdd5
 fetch cpm68ksoft.hda "$CPM68K/cpm68ksoft.hda" \
-	314a8b374ed45a1868fe31ecf30c7a6100302169898154c71ca220b126f2e67d
+	91f2d21c094390fa29fc7dee109b9be8f8922367fa8b85c6dea37bc71dddb6b1
 fetch cpm68kdiskmaker.hda "$CPM68K/cpm68kdiskmaker.hda" \
-	aa7e58646da20c18ce0252553dbf1638bd48e0316f83922a94f1c92783ff66e3
+	f709e537fcb17a81494bebe7b89f39d485246a606db097798da5190bedda9a31
 fetch macminix.sea.hqx "https://raw.githubusercontent.com/macminix/MacMinix/12262051184fb2fe10ad0a2156546454e38a3e57/distrib/MacMinix_1.5.10.7.sea.hqx" \
 	e634e8e26ab43568fb45d07fda99d69fe0f63303ceb6a8855863c035ad697606
 
@@ -476,7 +480,8 @@ for f in system6.dsk system6.img system7.img macplus.rom hddriver.img macpaint.d
 	macwrite.dsk multiplan.dsk basic.dsk hypercard.dsk resedit.sit bolo.sit \
 	loderunner.dsk darkcastle.dsk crystalquest.dsk pagemaker.zip thinkpascal-1.dsk thinkpascal-2.dsk mpw3-cdrom.zip \
 	asante-installer.hqx mactcp.dsk mactcp-ping.sea.bin telnet.sit.hqx macweb.hqx fetch.sit turbogopher.bin \
-	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk macminix.sea.hqx cpm68k.dsk cpm68ksoft.zip cpm68kdiskmaker.zip; do
+	linux-plus.dsk linux-plus-set.dsk linux-plus-set-2.dsk macminix.sea.hqx cpm68k.dsk cpm68ksoft.zip cpm68kdiskmaker.zip \
+	cpm68k400.dsk; do
 	cp "$WORK/$f" "$OUT/$f"
 	chmod 644 "$OUT/$f"
 done

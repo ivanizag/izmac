@@ -116,6 +116,10 @@ const (
 	testCPMDiskette = testImages + "/cpm68k.dsk"
 	testCPMSoftware = testImages + "/cpm68ksoft.zip"
 
+	// The 400K boot diskette of CP/M-68K for the Macintosh 128K and 512K,
+	// from the v1.1 release of cpm68kmac
+	testCPM400Diskette = testImages + "/cpm68k400.dsk"
+
 	// testCPMDiskMaker is the hard disk with System 6 and CP/M Disk Maker,
 	// which writes the boot diskette, in a zip
 	testCPMDiskMaker = testImages + "/cpm68kdiskmaker.zip"
