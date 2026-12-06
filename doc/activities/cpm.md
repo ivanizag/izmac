@@ -15,16 +15,17 @@ Digital Research made a version for Motorola's 68000, **CP/M-68K**, for the
 machines that followed. The Macintosh has the same processor, and in 2026
 [cpm68kmac](https://github.com/ivanizag/cpm68kmac) brought CP/M-68K 1.3 to
 the Macintosh Plus. It starts from its own diskette instead of the System,
-and draws its 80 columns on the screen itself.
+and draws its 80 columns on the screen itself, in the letters of Monaco, the
+Macintosh's font of fixed width.
 
 This page starts it, looks at what is on the diskette, and writes, copies
 and erases a file.
 
 ## What you need
 
-**`cpm68k.dsk`**, the boot diskette of CP/M-68K, from the v1.0 release of
+**`cpm68k.dsk`**, the boot diskette of CP/M-68K, from the v1.1 release of
 cpm68kmac: open
-[its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.0) and
+[its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1) and
 download `cpm68k.dsk` from its assets. It is in izmac's repository too, as
 [test_images/cpm68k.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/cpm68k.dsk).
 [Making the CP/M diskette with CP/M Disk Maker](cpm-disk-maker.md) makes
@@ -53,8 +54,8 @@ Macintosh Plus](../real-hardware.md) has more.
 
    ![CP/M starting](images/cpm/starting.gif)
 
-   The lines at the top are this version's own: the keyboard it is set
-   for, and the keys that stand in for those the Macintosh lacks. CP/M
+   The lines at the top are this version's own: which it is, the keyboard
+   it is set for, and the keys that stand in for those the Macintosh lacks. CP/M
    programs use the Control key, and the Plus has none: the Command key
    does its work, which on izmac is the Windows key on a PC, or Alt on
    either.
@@ -123,4 +124,5 @@ and izmac can be closed at the prompt.
 
 [Writing in WordStar](wordstar.md), [Programming in C on
 CP/M-68K](alcyon-c.md) and [Zork I on CP/M](zork.md) start CP/M from its
-software disk, with the programs of CP/M's day.
+software disk, with the programs of CP/M's day. [CP/M-68K on the Macintosh
+128K](cpm-128k.md) starts it on the first Macintosh, from a 400K diskette.

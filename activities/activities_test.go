@@ -37,6 +37,7 @@ func TestActivityScreenshots(t *testing.T) {
 	t.Run("minix", minixScreenshots)
 	t.Run("cpm", cpmScreenshots)
 	t.Run("cpm-disk-maker", cpmDiskMakerScreenshots)
+	t.Run("cpm-128k", cpm128KScreenshots)
 	t.Run("wordstar", wordStarScreenshots)
 	t.Run("zork", zorkScreenshots)
 	t.Run("alcyon-c", alcyonCScreenshots)

@@ -17,8 +17,8 @@ compiles it and runs it.
 
 **`cpm68ksoft.hda`**, the software disk of
 [cpm68kmac](https://github.com/ivanizag/cpm68kmac), CP/M-68K for the
-Macintosh Plus: open [its v1.0
-release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.0) and
+Macintosh Plus: open [its v1.1
+release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1) and
 download `cpm68ksoft.hda` from its assets. It is a hard disk with six CP/M
 drives of software, and CP/M starts from it. [CP/M-68K on the Macintosh
 Plus](cpm.md) has more on CP/M itself.

@@ -121,4 +121,6 @@ Floppy Emu.
 
 [The 128K, the 512K and the 512Ke](../models.md) has the other models of
 `-model`, and what each of them changes. [The 1984 experience](first-steps.md)
-goes on with the Finder, on the System of 1985 that the Plus starts.
+goes on with the Finder, on the System of 1985 that the Plus starts, and
+[CP/M-68K on the Macintosh 128K](cpm-128k.md) starts another system on the
+same machine.
