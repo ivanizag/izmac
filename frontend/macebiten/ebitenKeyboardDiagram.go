@@ -136,11 +136,10 @@ func (d *keyboardDiagram) toggle() {
 	ebiten.SetWindowSize(w, int(math.Round(float64(h)*float64(after)/float64(before))))
 }
 
-// update takes the clicks on the diagram. It answers whether the pointer is
-// over it, so that the machine does not also get them.
-func (d *keyboardDiagram) update() bool {
+// update takes the clicks on the diagram
+func (d *keyboardDiagram) update() {
 	if !d.shown {
-		return false
+		return
 	}
 
 	// The key goes on being held while the button is, wherever the pointer
@@ -150,16 +149,11 @@ func (d *keyboardDiagram) update() bool {
 	}
 
 	x, y := ebiten.CursorPosition()
-	if y < d.top {
-		return false
-	}
-
-	if inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
+	if y >= d.top && inpututil.IsMouseButtonJustPressed(ebiten.MouseButtonLeft) {
 		if i := d.keyAt(float64(x), float64(y)); i >= 0 {
 			d.press(i)
 		}
 	}
-	return true
 }
 
 // press puts a key down, or a modifier left down by an earlier click up
