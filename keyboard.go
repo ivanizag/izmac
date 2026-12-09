@@ -282,8 +282,10 @@ func keyCodes() map[string]uint8 {
 		"Slash": 0x59,
 
 		// The bottom row. Both option keys share a code as the shifts do,
-		// and the enter key beside the space is not the return key.
-		"Option": 0x75, "Command": 0x6f, "Space": 0x63,
+		// and the enter key beside the space of the M0110 is not the return
+		// key, nor the Enter of the keypad: the key code $34, which the
+		// M0110A of the Plus does not have.
+		"Option": 0x75, "Command": 0x6f, "Space": 0x63, "MainEnter": 0x69,
 
 		// The arrows of the Plus, and its keypad, Enter among them: the
 		// Plus has no other Enter

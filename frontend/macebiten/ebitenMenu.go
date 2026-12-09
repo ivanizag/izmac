@@ -31,6 +31,7 @@ type menu struct {
 	mouse     *ebitenMouse
 	keyboard  *ebitenKeyboard
 	clipboard *ebitenClipboard
+	diagram   *keyboardDiagram
 
 	open     bool
 	selected int
@@ -66,6 +67,10 @@ const (
 	screenshotKey    = ebiten.KeyF12
 	screenshotAltKey = ebiten.KeyPrintScreen
 
+	// keyboardDiagramKey shows and hides the drawing of the keyboard under the
+	// screen, and is free for the same reason the others are
+	keyboardDiagramKey = ebiten.KeyF9
+
 	menuLineHeight = 16
 	menuPadding    = 8
 	menuWidth      = 264
@@ -75,24 +80,26 @@ const (
 	messageLinger = 2 * time.Second
 )
 
-func newMenu(m *izmac.Mac, mouse *ebitenMouse, keyboard *ebitenKeyboard,
-	clipboard *ebitenClipboard) (*menu, error) {
-	source, err := text.NewGoTextFaceSource(bytes.NewReader(fonts.MPlus1pRegular_ttf))
-	if err != nil {
-		return nil, err
-	}
+// loadFont is the font the menu and the drawing of the keyboard write with
+func loadFont() (*text.GoTextFaceSource, error) {
+	return text.NewGoTextFaceSource(bytes.NewReader(fonts.MPlus1pRegular_ttf))
+}
 
+func newMenu(m *izmac.Mac, mouse *ebitenMouse, keyboard *ebitenKeyboard,
+	clipboard *ebitenClipboard, diagram *keyboardDiagram,
+	source *text.GoTextFaceSource) *menu {
 	return &menu{
 		m:         m,
 		mouse:     mouse,
 		keyboard:  keyboard,
 		clipboard: clipboard,
+		diagram:   diagram,
 		face:      &text.GoTextFace{Source: source, Size: menuTextSize},
-		items:     menuItems(),
-	}, nil
+		items:     menuItems(diagram),
+	}
 }
 
-func menuItems() []menuItem {
+func menuItems(diagram *keyboardDiagram) []menuItem {
 	items := []menuItem{
 		{
 			label: func(m *izmac.Mac) string {
@@ -137,6 +144,18 @@ func menuItems() []menuItem {
 			},
 		},
 		{
+			label: func(m *izmac.Mac) string {
+				if diagram.shown {
+					return "Hide the keyboard"
+				}
+				return "Show the keyboard"
+			},
+			action: func(mn *menu) {
+				mn.diagram.toggle()
+				mn.open = false
+			},
+		},
+		{
 			label: func(m *izmac.Mac) string { return "Save a screenshot" },
 			action: func(mn *menu) {
 				mn.screenshot()
@@ -166,6 +185,10 @@ func menuItems() []menuItem {
 func (mn *menu) update() bool {
 	if inpututil.IsKeyJustPressed(menuKey) {
 		mn.toggle()
+		return true
+	}
+	if inpututil.IsKeyJustPressed(keyboardDiagramKey) {
+		mn.diagram.toggle()
 		return true
 	}
 	if inpututil.IsKeyJustPressed(pasteKey) {
@@ -215,6 +238,7 @@ func (mn *menu) toggle() {
 		// release would not be seen while the menu has the keys.
 		mn.mouse.release()
 		mn.keyboard.releaseAll()
+		mn.diagram.releaseAll()
 	}
 }
 

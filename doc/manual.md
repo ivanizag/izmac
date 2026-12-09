@@ -181,6 +181,8 @@ Then:
   the screen because the machine is drawing one under it.
 - **F10** opens the emulator's menu, for the things the Macintosh knows
   nothing about: full speed, a screenshot, reset, and the diskette drives.
+- **F9** draws the keyboard of the machine under its screen, to type on with
+  the mouse, keys where they are on the real one.
 - Your **Command** key is the Macintosh **Command** key, the one with the
   clover on it, and so is **Alt** or **Option** for the combinations your own
   system keeps. Your **Control** key is the Macintosh **Option**.

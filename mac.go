@@ -561,6 +561,12 @@ func KeyCodes() map[string]uint8 {
 	return keyCodes()
 }
 
+// HasKeypad tells whether the keyboard of the machine is the M0110A of the
+// Plus, with its keypad and arrows, rather than the M0110 of the others
+func (m *Mac) HasKeypad() bool {
+	return m.keyboard.model == keyboardModel
+}
+
 // MoveMouse adds to the movement waiting to be reported, in pixels, positive
 // to the right and down
 func (m *Mac) MoveMouse(dx int, dy int) {

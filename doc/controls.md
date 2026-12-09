@@ -93,6 +93,7 @@ the Macintosh keyboard has none of them and so cannot want them.
 | Key | What it does |
 |---|---|
 | **F10** | open and close the menu |
+| **F9** | show or hide the keyboard under the screen, see below |
 | **F11** | force your clipboard into the machine, see below |
 | **F12**, **Print Screen** | write the screen to a file, see below |
 | **F5** | run as fast as your machine can, and back |
@@ -104,6 +105,31 @@ the Macintosh keyboard has none of them and so cannot want them.
 Pause is the key of that name on a PC keyboard; Apple keyboards do not have
 one, and there is no other way to pause. The title bar says `PAUSED` while the
 machine is stopped, and the screen holds the last frame.
+
+## The keyboard under the screen
+
+**F9**, or *Show the keyboard* on the menu, draws the keyboard of the machine
+under its screen, with every key where it is on the real one, and the window
+grows to make room for it. Click a key to type it: it goes down when you
+press the button and comes up when you let go, so holding it repeats as the
+real key does.
+
+It is the keyboard the model came with. The Plus has the M0110A, with the
+arrows and the keypad, and the return key an L across two rows. The 128K, the
+512K and the 512Ke have the M0110, with no arrows or keypad and an enter key
+beside the space bar.
+
+**Shift**, **option** and **command** stay down when clicked, until the next
+key you click comes up, so Command-Q is a click on ⌘ and then on Q. Click one
+again to let it go without typing anything. **Caps lock** stays down until it
+is clicked again, as the real one latches.
+
+Keys you hold on your own keyboard show as down on the drawing too, which
+tells you which key of the Macintosh a key of yours is.
+
+While the mouse is captured, the pointer stays on the screen; right click to
+get it back and reach the keyboard. When the pointer follows yours, it is
+yours as soon as it leaves the screen.
 
 ## The menu
 
@@ -120,6 +146,7 @@ lines are:
 | **Full speed** / **Normal speed** | the same as F5 |
 | **Capture the mouse instead** / **Let the pointer follow yours** | switches between the two mice above |
 | **Paste from the host** | hands your clipboard to the machine, the same as F11 |
+| **Show the keyboard** / **Hide the keyboard** | the same as F9 |
 | **Save a screenshot** | writes the screen as it is now, the same as F12 |
 | **Reset** | restarts the machine, as the programmer's switch did. Anything unsaved is lost |
 | **internal drive** | what is in the internal diskette drive, and eject it |

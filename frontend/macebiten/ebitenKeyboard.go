@@ -77,6 +77,15 @@ func (k *ebitenKeyboard) releaseAll() {
 	}
 }
 
+// heldCodes is the codes of the keys the machine has been told are held
+func (k *ebitenKeyboard) heldCodes() map[uint8]bool {
+	held := make(map[uint8]bool, len(k.down))
+	for key := range k.down {
+		held[k.keys[key]] = true
+	}
+	return held
+}
+
 /*
 The function keys drive the emulator rather than the machine, the way
 izapple2 does it. The Macintosh keyboard has none of them, so they are free
