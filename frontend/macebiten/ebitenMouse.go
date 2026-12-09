@@ -98,8 +98,11 @@ func (mo *ebitenMouse) updatePushed() {
 		// Nothing of the machine's is being drawn over it now
 		mo.hideCursor(false)
 
-		// Clicking on the window takes the pointer
-		if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) {
+		// Clicking on the screen takes the pointer. Below it is the
+		// drawing of the keyboard, when it is shown, which wants the
+		// pointer to click its keys with.
+		_, y := ebiten.CursorPosition()
+		if ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft) && y < mo.height {
 			mo.capture()
 		}
 		return
