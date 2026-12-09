@@ -28,3 +28,6 @@ frontend/*/izmac.exe
 /izmac.exe
 izmac-*.tar.gz
 izmac-*.zip
+
+# The windowed frontend, as go build ./frontend/macebiten leaves it
+/macebiten

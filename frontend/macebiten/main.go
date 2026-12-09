@@ -9,6 +9,7 @@ import (
 	"github.com/ivanizag/izmac"
 
 	"github.com/hajimehoshi/ebiten/v2"
+	"github.com/hajimehoshi/ebiten/v2/text/v2"
 	"github.com/pkg/profile"
 )
 
@@ -23,6 +24,7 @@ type game struct {
 	mouse     *ebitenMouse
 	clipboard *ebitenClipboard
 	menu      *menu
+	diagram   *keyboardDiagram
 	title     string
 
 	// The size of the screen of the machine, taken from the image it hands
@@ -55,7 +57,13 @@ func (g *game) Update() error {
 	// machine does not also get them
 	if !g.menu.update() {
 		g.keyboard.update()
-		g.mouse.update()
+		if !ebiten.IsFocused() {
+			g.diagram.releaseAll()
+		}
+		// A click on the drawing of the keyboard is not the mouse's
+		if !g.diagram.update() {
+			g.mouse.update()
+		}
 	}
 
 	// A diskette image dropped on the window goes in a drive
@@ -104,11 +112,12 @@ func (g *game) switchedOff() bool {
 
 func (g *game) Draw(dst *ebiten.Image) {
 	dst.DrawImage(g.image, nil)
+	g.diagram.draw(dst)
 	g.menu.draw(dst)
 }
 
 func (g *game) Layout(outsideWidth int, outsideHeight int) (int, int) {
-	return g.width, g.height
+	return g.width, g.height + g.diagram.visibleHeight()
 }
 
 func (g *game) windowTitle() string {
@@ -170,6 +179,7 @@ func main() {
 func keyHelp(m *izmac.Mac) string {
 	return `
      F10: Open the menu
+      F9: Show or hide the keyboard under the screen
      F11: Force the clipboard of the host into the machine
      F12: Save the screen to a file, as print screen does
       F5: Full speed on and off
@@ -217,10 +227,13 @@ func ebitenRun(m *izmac.Mac) error {
 	mouse := newEbitenMouse(m)
 	keyboard := newEbitenKeyboard(m)
 	clip := newEbitenClipboard(m)
-	menu, err := newMenu(m, mouse, keyboard, clip)
+	source, err := loadFont()
 	if err != nil {
 		return err
 	}
+	diagram := newKeyboardDiagram(m, keyboard,
+		&text.GoTextFace{Source: source, Size: diagramTextSize})
+	menu := newMenu(m, mouse, keyboard, clip, diagram, source)
 
 	size := m.GetImage().Bounds().Size()
 
@@ -231,6 +244,7 @@ func ebitenRun(m *izmac.Mac) error {
 		mouse:     mouse,
 		clipboard: clip,
 		menu:      menu,
+		diagram:   diagram,
 		title:     "izmac - A " + m.Name + " emulator",
 		width:     size.X,
 		height:    size.Y,
