@@ -90,7 +90,10 @@ how they are made.
 
 izmac is a Go package as well as an emulator. A program makes a machine with
 `izmac.NewMac`, runs it a frame at a time with `RunFrames`, and reads what it
-shows with `Screenshot`, `CurrentApplication` or `MountedVolumes`. The
+shows with `Screenshot`, `CurrentApplication` or `MountedVolumes`. Code
+that takes the machine over can be tested without a diskette: `LoadAt`
+puts it in the RAM, `StartAt` starts the processor on it, and
+`SetStepHook` stops `RunFrames` before the instruction of your choice. The
 [`operator`](operator) package is someone sitting at it, with the mouse and the
 keyboard: it clicks, drags, chooses from menus, types, and waits for an
 application to start, as a person would. The end to end tests are written with

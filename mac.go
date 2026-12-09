@@ -115,6 +115,10 @@ type Mac struct {
 	heldDiskettes [driveCount]*storage.FloppyDisk
 	disketteHeld  bool
 
+	// stepHook is looked at by RunFrames before each instruction, see
+	// SetStepHook
+	stepHook func(pc uint32) bool
+
 	cpuTrace     bool
 	toolboxTrace bool
 	sadMacTrace  bool
