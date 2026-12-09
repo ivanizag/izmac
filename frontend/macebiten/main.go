@@ -60,10 +60,14 @@ func (g *game) Update() error {
 		if !ebiten.IsFocused() {
 			g.diagram.releaseAll()
 		}
-		// A click on the drawing of the keyboard is not the mouse's
-		if !g.diagram.update() {
-			g.mouse.update()
-		}
+		/*
+			The mouse is told of the pointer below the screen as well: it
+			has to hear that the pointer left the screen to show it again.
+			A click that starts there is the drawing's, which the mouse
+			leaves alone since it is not over the screen.
+		*/
+		g.diagram.update()
+		g.mouse.update()
 	}
 
 	// A diskette image dropped on the window goes in a drive

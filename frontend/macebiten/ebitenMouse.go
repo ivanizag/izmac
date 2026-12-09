@@ -42,6 +42,11 @@ type ebitenMouse struct {
 	// down is the button as the machine was last told of it, so that a drag
 	// that leaves the window is released rather than left held
 	down bool
+
+	// elsewhere is the button pressed off the screen, on the drawing of the
+	// keyboard: not the machine's, even dragged onto the screen, until it
+	// comes up
+	elsewhere bool
 }
 
 func newEbitenMouse(m *izmac.Mac) *ebitenMouse {
@@ -75,9 +80,14 @@ func (mo *ebitenMouse) updatePlaced() {
 	mo.hideCursor(over)
 
 	pressed := ebiten.IsMouseButtonPressed(ebiten.MouseButtonLeft)
-	if !over && !mo.down {
+	if !pressed {
+		mo.elsewhere = false
+	} else if !over && !mo.down {
 		// A press that started somewhere else on the host is not the
 		// machine's to hear about
+		mo.elsewhere = true
+	}
+	if mo.elsewhere {
 		pressed = false
 	}
 
