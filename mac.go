@@ -614,6 +614,16 @@ func (m *Mac) SetMouseButton(pressed bool) {
 	}
 }
 
+/*
+SCCRecoveryViolations tells how many times the software has reached the
+serial chip less than the 2.2 microseconds after its access before that the
+chip wants on the Plus and the models before it, which nothing makes it wait
+for: on a real machine those accesses may go wrong (component/scc8530.go)
+*/
+func (m *Mac) SCCRecoveryViolations() uint64 {
+	return m.scc.RecoveryViolations()
+}
+
 // GetCycles returns the cycles run since the reset
 func (m *Mac) GetCycles() uint64 {
 	return m.cycles

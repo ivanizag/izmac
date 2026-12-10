@@ -40,6 +40,17 @@ The eight bits of a byte take about three milliseconds on the wire. That is
 not emulated, but the answer is not instant either: it is held back a while,
 because a keyboard that replies inside the same instruction that asked is a
 situation the ROM never sees on real hardware.
+
+Two things of the wire are, because a driver that gets them wrong works on a
+lenient emulator and not on a Macintosh (Guide to the Macintosh Family
+Hardware, second edition, page 182). Only the Macintosh starts an exchange,
+by pulling the data line low, and the keyboard clocks nothing out of the
+shift register until it does: the VIA calls that in, see via.go. And the
+keyboard reads each bit 80 microseconds after the rising edge of its clock,
+the last one 260 microseconds after the VIA has said the byte has gone: a
+Macintosh that turns the register around before then lets the line go high,
+and the keyboard reads the bit 0 of the command as a 1. The ROM waits a
+quarter of a millisecond for it.
 */
 type keyboard struct {
 	// queue holds the transitions waiting to be reported, a prefix
@@ -60,6 +71,15 @@ type keyboard struct {
 	response uint8
 	delay    uint64
 	stage    keyboardStage
+
+	// incoming is the command being clocked in, which the keyboard only
+	// knows whole once it has read its last bit
+	incoming uint8
+
+	// dataLow tells whether the Macintosh is holding the data line low,
+	// which is what the last bit of a command is read from. The VIA
+	// wires it; without one the line is taken to be held as it should.
+	dataLow func() bool
 }
 
 /*
@@ -74,6 +94,7 @@ type keyboardStage int
 const (
 	keyboardIdle keyboardStage = iota
 	keyboardSending
+	keyboardHolding
 	keyboardAnswering
 )
 
@@ -133,6 +154,14 @@ const (
 	*/
 	keyboardSendCycles   uint64 = 3200 * 7833 / 1000
 	keyboardAnswerCycles uint64 = 2600 * 7833 / 1000
+
+	/*
+		keyboardHoldCycles is how long after the VIA has said a command
+		has gone the keyboard reads its last bit: the VIA says it on the
+		falling edge of the eighth clock, which is 180 microseconds low,
+		and the keyboard reads the bit 80 microseconds after it rises
+	*/
+	keyboardHoldCycles uint64 = 260 * 7833 / 1000
 )
 
 func newKeyboard() *keyboard {
@@ -178,8 +207,16 @@ func (k *keyboard) giveBack(transition uint8) {
 	k.queue = append([]uint8{transition}, k.queue...)
 }
 
-// command takes a byte the Macintosh shifted out and works out the answer
+// command starts clocking a byte out of the Macintosh, which is worked out
+// once its last bit has been read, see tick
 func (k *keyboard) command(value uint8) {
+	k.incoming = value
+	k.delay = keyboardSendCycles
+	k.stage = keyboardSending
+}
+
+// heard works out the answer to a command
+func (k *keyboard) heard(value uint8) {
 	switch value {
 	case keyboardCmdInquiry, keyboardCmdInstant:
 		k.answer(k.nextTransition())
@@ -212,33 +249,41 @@ func (k *keyboard) nextTransition() uint8 {
 
 func (k *keyboard) answer(value uint8) {
 	k.response = value
-	k.delay = keyboardSendCycles
-	k.stage = keyboardSending
+	k.delay = keyboardAnswerCycles
+	k.stage = keyboardAnswering
 }
 
 /*
 tick counts down the wire time. It reports the command finishing its way out
 first, and the answer after that, so that the Macintosh gets the two events
-the hardware gives it.
+the hardware gives it. In between the keyboard reads the last bit of the
+command off the data line: a line let go of by then reads as a 1.
 */
 func (k *keyboard) tick(cycles uint64) (value uint8, answered bool, sent bool) {
-	if k.stage == keyboardIdle {
-		return 0, false, false
-	}
+	for k.stage != keyboardIdle {
+		if k.delay > cycles {
+			k.delay -= cycles
+			return 0, false, false
+		}
+		cycles -= k.delay
 
-	if k.delay > cycles {
-		k.delay -= cycles
-		return 0, false, false
+		switch k.stage {
+		case keyboardSending:
+			k.stage = keyboardHolding
+			k.delay = keyboardHoldCycles
+			return 0, false, true
+		case keyboardHolding:
+			value := k.incoming
+			if k.dataLow != nil && !k.dataLow() {
+				value |= 1
+			}
+			k.heard(value)
+		default:
+			k.stage = keyboardIdle
+			return k.response, true, false
+		}
 	}
-
-	if k.stage == keyboardSending {
-		k.stage = keyboardAnswering
-		k.delay = keyboardAnswerCycles
-		return 0, false, true
-	}
-
-	k.stage = keyboardIdle
-	return k.response, true, false
+	return 0, false, false
 }
 
 func (k *keyboard) reset() {

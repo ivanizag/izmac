@@ -288,3 +288,25 @@ func clickMouse(m *Mac) {
 	m.SetMouseButton(false)
 	m.RunFrames(20)
 }
+
+/*
+The ROM and System 6 leave the serial chip the 2.2 microseconds it wants
+between accesses, on the way to the Finder and with the mouse, which comes
+through it, moving and clicking. What they do is what the rule is measured
+against: if they broke it, the rule would be wrong and not them.
+*/
+func TestTheSystemLeavesTheSCCItsTime(t *testing.T) {
+	m := bootedMac(t)
+	for i := 0; i < 50; i++ {
+		m.MoveMouse(3, 2)
+		m.RunFrames(2)
+	}
+	m.SetMouseButton(true)
+	m.RunFrames(10)
+	m.SetMouseButton(false)
+	m.RunFrames(60)
+
+	if got := m.SCCRecoveryViolations(); got != 0 {
+		t.Errorf("the system reached the SCC too soon %v times", got)
+	}
+}
