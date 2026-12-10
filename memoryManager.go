@@ -88,6 +88,10 @@ type memoryManager struct {
 	// See softwareReset in mac.go.
 	resetAsserted bool
 
+	// sccEvenRead is the address of the last read of the SCC, to tell the
+	// second byte of a word read from a byte read at an odd address
+	sccEvenRead uint32
+
 	/*
 		The chips on the map. Each is at one place and there is never a
 		second one of its kind, so they are held as what they are.
@@ -196,6 +200,23 @@ func (m *memoryManager) Peek(address uint32) uint8 {
 		return unmappedValue
 
 	case quarterSCC:
+		if address&1 != 0 {
+			/*
+				A byte read at an odd address resets the chip: the
+				reads are at the even ones (Guide to the Macintosh
+				Family Hardware, second edition, page 364). A CLR
+				of one of the write addresses, which reads first,
+				does it. A word read, which the processor makes of
+				two bytes here, is not one: on the bus it is a
+				single access, which only throws the chip's clock
+				out of phase.
+			*/
+			if m.sccEvenRead != address-1 || !m.scc.AccessedThisInstruction() {
+				m.scc.Reset()
+			}
+			return unmappedValue
+		}
+		m.sccEvenRead = address
 		return m.scc.Read(sccPort(address))
 
 	default: // quarterMisc

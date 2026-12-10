@@ -13,7 +13,8 @@ via.go for what each port bit is wired to.
 
 Implemented: ports A and B, timers T1 and T2, the IFR/IER interrupt logic,
 the CA/CB control lines as inputs, and the shift register as a byte at a
-time rather than bit by bit.
+time rather than bit by bit, with the level it leaves on CB2 (see
+DataLineLow).
 Not implemented: the CA/CB lines as outputs, handshaking and the T2 pulse
 counting mode.
 
@@ -54,6 +55,18 @@ type MOS6522 struct {
 	// in the mode that shifts in on an external clock, which is what starts
 	// it listening for the next byte
 	shiftInArmed bool
+
+	// cb2Low is the level the shifter drives on CB2 in the modes that shift
+	// out: the last bit it shifted out, kept until the next one. Turning
+	// the register around to shift in sets it high.
+	cb2Low bool
+
+	// A byte shifting out under the chip's own clock, φ2 or the timer 2:
+	// how many E cycles it has been going, and how many of its bits have
+	// gone
+	internalShift bool
+	shiftElapsed  int64
+	shiftBitsGone int
 }
 
 const (
@@ -76,10 +89,21 @@ const (
 	*/
 	mos6522AcrT1OnPortB uint8 = 1 << 7
 
-	// The shift register modes, in the bits 2 to 4 of the ACR, and the one
-	// that shifts in under an external clock on CB1
-	mos6522AcrShiftMode         uint8 = 7 << 2
-	mos6522AcrShiftInExternally uint8 = 3 << 2
+	// The shift register modes, in the bits 2 to 4 of the ACR. The bit 4
+	// is set in the four that shift out. The keyboard of the Macintosh
+	// clocks the ones that shift in and out under an external clock, on
+	// CB1; the others shift under the chip's own clock, the timer 2 or φ2.
+	mos6522AcrShiftMode          uint8 = 7 << 2
+	mos6522AcrShiftOut           uint8 = 4 << 2
+	mos6522AcrShiftInExternally  uint8 = 3 << 2
+	mos6522AcrShiftOutT2Free     uint8 = 4 << 2
+	mos6522AcrShiftOutT2         uint8 = 5 << 2
+	mos6522AcrShiftOutPhi2       uint8 = 6 << 2
+	mos6522AcrShiftOutExternally uint8 = 7 << 2
+
+	// The PCR's CB2 field set to drive the pin low by hand
+	mos6522PcrCB2Field  uint8 = 7 << 5
+	mos6522PcrCB2LowOut uint8 = 6 << 5
 
 	mos6522PortB7 uint8 = 1 << 7
 
@@ -182,11 +206,31 @@ func (v *MOS6522) Write(reg uint8, value uint8) {
 	case 10:
 		v.ifr &^= mos6522IntSR
 		v.sr = value
-		v.shiftedOut = true
+		switch v.acr & mos6522AcrShiftMode {
+		case mos6522AcrShiftOutExternally:
+			// For the device on CB1 to clock out, when it sees the line low
+			v.shiftedOut = true
+		case mos6522AcrShiftOutT2Free, mos6522AcrShiftOutT2, mos6522AcrShiftOutPhi2:
+			v.startInternalShift()
+		}
 	case 11:
 		v.acr = value
-		if value&mos6522AcrShiftMode != mos6522AcrShiftInExternally {
+		mode := value & mos6522AcrShiftMode
+		if mode != mos6522AcrShiftInExternally {
 			v.shiftInArmed = false
+		}
+		if mode != mos6522AcrShiftOutExternally {
+			v.shiftedOut = false
+		}
+		if mode != mos6522AcrShiftOutT2Free && mode != mos6522AcrShiftOutT2 &&
+			mode != mos6522AcrShiftOutPhi2 {
+			// A byte going out under the chip's clock stops where it is
+			v.internalShift = false
+		}
+		if mode != 0 && mode&mos6522AcrShiftOut == 0 {
+			// Shifting in, the shifter lets go of CB2, which it will
+			// drive high when it next shifts out
+			v.cb2Low = false
 		}
 	case 12:
 		v.pcr = value
@@ -220,6 +264,8 @@ func (v *MOS6522) Tick(elapsedCycles uint64) {
 			v.t1counter = int64(uint16(v.t1counter))
 		}
 	}
+
+	v.tickInternalShift(int64(elapsedCycles))
 
 	v.t2counter -= int64(elapsedCycles)
 	if v.t2counter < 0 {
@@ -256,6 +302,9 @@ func (v *MOS6522) Reset() {
 	v.acr, v.pcr = 0, 0
 	v.ifr, v.ier = 0, 0
 	v.shiftInArmed = false
+	v.shiftedOut = false
+	v.internalShift = false
+	v.cb2Low = false
 }
 
 // GetPortA returns the values on the port A pins
@@ -323,8 +372,86 @@ func (v *MOS6522) ReadyToShiftIn() bool {
 
 // ShiftOutDone raises the shift register interrupt without touching the
 // register, which is how the chip reports that the eight bits written to it
-// have finished going out
+// have finished going out under the external clock. The last of them, the
+// bit 0, stays on CB2.
 func (v *MOS6522) ShiftOutDone() {
+	v.ifr |= mos6522IntSR
+	v.cb2Low = v.sr&1 == 0
+}
+
+// ShiftingOutExternally tells whether the shift register is set to shift
+// out under the clock on CB1, the mode in which a device clocks out what
+// was written to it
+func (v *MOS6522) ShiftingOutExternally() bool {
+	return v.acr&mos6522AcrShiftMode == mos6522AcrShiftOutExternally
+}
+
+/*
+DataLineLow tells whether the chip is pulling CB2 low. In the modes that
+shift out the shifter drives it, with the last bit it shifted out: writing
+the register does not change it, only the clock shifting a bit out does. In
+the others CB2 is the PCR's, an input unless it is set to drive it by hand,
+and an input is held high by the pull up on the Macintosh keyboard's data
+line.
+
+That is what the Macintosh keyboard needs to know: it only starts clocking a
+command out of the shift register when the line is low, and it reads each
+bit some time after it shifted. The ROM of the Plus pulls the line low
+before a command by shifting a byte of zeros out under φ2, since every
+answer of the keyboard ends in a 1, which turning the register around to
+shift in leaves the line at (the same is in MAME's 6522, src/devices/machine
+/6522via.cpp).
+*/
+func (v *MOS6522) DataLineLow() bool {
+	if v.acr&mos6522AcrShiftOut != 0 {
+		return v.cb2Low
+	}
+	return v.acr&mos6522AcrShiftMode == 0 && v.pcr&mos6522PcrCB2Field == mos6522PcrCB2LowOut
+}
+
+/*
+A byte shifting out under the chip's own clock. Each bit takes two edges of
+the clock, an edge being two E cycles under φ2 and the timer 2's low latch
+and two more under the timer: the first bit goes out on the first edge, and
+the interrupt comes after the sixteenth, but in the free running mode of the
+timer 2, which goes round and round without one. Nothing on the Macintosh
+listens to these: the ROM uses a byte of zeros under φ2 only to pull CB2 low,
+and changes the mode again after a bit or two.
+*/
+func (v *MOS6522) startInternalShift() {
+	v.internalShift = true
+	v.shiftElapsed = 0
+	v.shiftBitsGone = 0
+}
+
+func (v *MOS6522) shiftEdge() int64 {
+	if v.acr&mos6522AcrShiftMode == mos6522AcrShiftOutPhi2 {
+		return 2
+	}
+	return int64(v.t2latchL) + 2
+}
+
+func (v *MOS6522) tickInternalShift(elapsed int64) {
+	if !v.internalShift {
+		return
+	}
+	edge := v.shiftEdge()
+	v.shiftElapsed += elapsed
+	gone := 0
+	if v.shiftElapsed >= edge {
+		gone = min(8, int((v.shiftElapsed-edge)/(2*edge))+1)
+	}
+	for ; v.shiftBitsGone < gone; v.shiftBitsGone++ {
+		v.cb2Low = v.sr>>(7-v.shiftBitsGone)&1 == 0
+	}
+	if v.shiftElapsed < 16*edge {
+		return
+	}
+	if v.acr&mos6522AcrShiftMode == mos6522AcrShiftOutT2Free {
+		v.startInternalShift()
+		return
+	}
+	v.internalShift = false
 	v.ifr |= mos6522IntSR
 }
 

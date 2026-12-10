@@ -408,3 +408,39 @@ func TestBytesWaitingSurviveAReset(t *testing.T) {
 		t.Errorf("read %q after a reset, want 'x'", got)
 	}
 }
+
+/*
+The chip wants 2.2 microseconds between accesses on the Plus, seventeen and
+a bit cycles, and nothing holds the processor for them. Each access is taken
+to be at the end of its instruction: the gap is what the instructions after
+it took, the next access's own included.
+*/
+func TestAnAccessTooSoonIsCounted(t *testing.T) {
+	s := NewSCC8530(cyclesPerSecondForTest)
+	access := func(cycles uint64) {
+		s.Write(ChannelA, control, 0)
+		s.Tick(cycles)
+	}
+
+	access(20) // the first, with nothing before it
+	access(12) // a MOVE.B #n,(An) straight after: 1.5 microseconds
+	if got := s.RecoveryViolations(); got != 1 {
+		t.Fatalf("%v accesses too soon counted, wanted the one", got)
+	}
+
+	s.Tick(4) // two NOPs
+	s.Tick(4)
+	access(12) // 2.6 microseconds after
+	if got := s.RecoveryViolations(); got != 1 {
+		t.Errorf("an access 2.6 microseconds after the last was counted too soon")
+	}
+
+	// A CLR reads, then writes, in the one instruction
+	s.Tick(100)
+	s.Read(ChannelA, control)
+	s.Write(ChannelA, control, 0)
+	s.Tick(20)
+	if got := s.RecoveryViolations(); got != 2 {
+		t.Errorf("two accesses in one instruction were not counted too soon")
+	}
+}

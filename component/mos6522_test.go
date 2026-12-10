@@ -165,3 +165,91 @@ func TestMOS6522Reset(t *testing.T) {
 		t.Error("Reset should clear the data direction registers")
 	}
 }
+
+/*
+The level the shift register leaves on CB2, which the Macintosh keyboard
+takes for the data line: driven by the last bit shifted out, changed by the
+clock shifting and not by a write, and let go of to be pulled high when the
+register turns around to shift in
+*/
+func TestMOS6522ShiftRegisterDataLine(t *testing.T) {
+	var v MOS6522
+
+	if v.DataLineLow() {
+		t.Error("CB2 starts low, with the shift register off")
+	}
+
+	// Shifting out under the external clock, a write alone does not
+	// change the line
+	v.Write(11, 0x1c)
+	v.Write(10, 0x10)
+	if v.DataLineLow() {
+		t.Error("writing the shift register pulled CB2 low before any clock")
+	}
+
+	// Under φ2 a byte of zeros pulls it low with its first bit, two E
+	// cycles on
+	v.Write(11, 0x18)
+	v.Write(10, 0x00)
+	v.Tick(1)
+	if v.DataLineLow() {
+		t.Error("CB2 went low before the first edge of φ2")
+	}
+	v.Tick(1)
+	if !v.DataLineLow() {
+		t.Error("the first bit of a byte of zeros did not pull CB2 low")
+	}
+
+	// It stays low through a change to the external clock, and the
+	// interrupt of the φ2 byte does not come, which was cut short
+	v.Write(11, 0x00)
+	v.Write(11, 0x1c)
+	v.Write(10, 0x16)
+	v.Tick(100)
+	if !v.DataLineLow() {
+		t.Error("CB2 did not stay low into the shifting out under the external clock")
+	}
+	if v.Read(13)&mos6522IntSR != 0 {
+		t.Error("a byte cut short under φ2 raised the interrupt")
+	}
+
+	// The command goes out: the last bit, a 0, stays
+	v.ShiftOutDone()
+	if !v.DataLineLow() {
+		t.Error("the bit 0 of the command did not stay on CB2")
+	}
+
+	// Turned around to shift in, the line is let go of
+	v.Write(11, 0x0c)
+	if v.DataLineLow() {
+		t.Error("shifting in left CB2 low")
+	}
+
+	// And back to shifting out, it is still high: shifting in set it
+	v.Write(11, 0x1c)
+	if v.DataLineLow() {
+		t.Error("CB2 went low again with no bit shifted out")
+	}
+
+	// A whole byte under φ2 raises the interrupt after sixteen edges
+	v.Write(11, 0x18)
+	v.Write(10, 0xff)
+	v.Tick(31)
+	if v.Read(13)&mos6522IntSR != 0 {
+		t.Error("the interrupt came before the sixteenth edge")
+	}
+	v.Tick(1)
+	if v.Read(13)&mos6522IntSR == 0 {
+		t.Error("a byte shifted out under φ2 did not raise the interrupt")
+	}
+	if v.DataLineLow() {
+		t.Error("a byte of ones left CB2 low")
+	}
+
+	// The PCR can drive CB2 low by hand while the shift register is off
+	v.Write(11, 0x00)
+	v.Write(12, 0xc0)
+	if !v.DataLineLow() {
+		t.Error("CB2 set low by hand in the PCR is not low")
+	}
+}

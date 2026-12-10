@@ -30,7 +30,30 @@ scc8530Sdlc.go, receiver and all.
 */
 type SCC8530 struct {
 	channels [2]channel
+
+	// The time the chip wants between two accesses, see Tick
+	recoveryCycles uint64
+	sinceAccess    uint64
+	accessed       bool
+	accessedTwice  bool
+	accessGap      uint64
+	tooSoon        uint64
 }
+
+/*
+The 8530 wants 2.2 microseconds between two accesses for its internal lines
+to settle, and nothing on the Macintosh Plus and the ones before it holds the
+processor back for it, as the glue logic of the later models does: the
+software has to leave the time (Guide to the Macintosh Family Hardware,
+second edition, page 364). What the chip does with an access too soon is not
+said, so it is done as asked, and counted, for RecoveryViolations to tell.
+
+The accesses happen inside an instruction and the time goes by in whole
+instructions, so each is taken to be at the end of its own: the time between
+two is what the instructions after the first took, the second's included. Two
+in one instruction, a CLR reading before it writes, are no time apart.
+*/
+const sccRecoveryNanoseconds = 2200
 
 /*
 TransmitSink is whatever is on the other end of a serial port. The chip hands
@@ -181,7 +204,10 @@ be measured against; a zero is a caller that does not care how long a byte
 takes, and then none of them take any time at all.
 */
 func NewSCC8530(cyclesPerSecond uint64) *SCC8530 {
-	s := &SCC8530{}
+	s := &SCC8530{
+		recoveryCycles: (cyclesPerSecond*sccRecoveryNanoseconds + 999_999_999) / 1_000_000_000,
+		sinceAccess:    ^uint64(0) >> 1,
+	}
 	for i := range s.channels {
 		s.channels[i].cyclesPerSecond = cyclesPerSecond
 		s.channels[i].resetSdlc()
@@ -191,6 +217,17 @@ func NewSCC8530(cyclesPerSecond uint64) *SCC8530 {
 
 // Tick advances both channels by the cycles the last instruction took
 func (s *SCC8530) Tick(cycles uint64) {
+	if s.accessed {
+		s.accessed = false
+		if s.accessedTwice || s.accessGap+cycles < s.recoveryCycles {
+			s.tooSoon++
+		}
+		s.accessedTwice = false
+		s.sinceAccess = 0
+	} else if s.sinceAccess < s.recoveryCycles {
+		s.sinceAccess += cycles
+	}
+
 	for i := range s.channels {
 		c := &s.channels[i]
 		c.tick(cycles)
@@ -215,8 +252,32 @@ func (s *SCC8530) Receive(channel int, data []uint8) {
 	c.rxAsync = append(c.rxAsync, data...)
 }
 
+// access notes an access, for the time to the one before it to be measured
+// once the instruction is over
+func (s *SCC8530) access() {
+	if s.accessed {
+		s.accessedTwice = true
+		return
+	}
+	s.accessed = true
+	s.accessGap = s.sinceAccess
+}
+
+// AccessedThisInstruction tells whether the instruction running has reached
+// the chip already
+func (s *SCC8530) AccessedThisInstruction() bool {
+	return s.accessed
+}
+
+// RecoveryViolations tells how many accesses came less than 2.2 microseconds
+// after the one before them
+func (s *SCC8530) RecoveryViolations() uint64 {
+	return s.tooSoon
+}
+
 // Read returns a register of one of the two channels
 func (s *SCC8530) Read(channel int, control bool) uint8 {
+	s.access()
 	c := &s.channels[channel]
 
 	if !control {
@@ -270,6 +331,7 @@ func (s *SCC8530) Read(channel int, control bool) uint8 {
 
 // Write sets a register of one of the two channels
 func (s *SCC8530) Write(channel int, control bool, value uint8) {
+	s.access()
 	c := &s.channels[channel]
 
 	if !control {

@@ -18,6 +18,7 @@ const (
 	viaRegDdrB  = 2
 	viaRegDdrA  = 3
 	viaRegShift = 10
+	viaRegAux   = 11
 	viaRegPortA = 15 // The Macintosh uses the port A without handshaking
 )
 

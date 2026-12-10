@@ -151,11 +151,12 @@ func TestTheAnswerIsNotInstant(t *testing.T) {
 		t.Error("the keyboard answered in the same cycle it was asked")
 	}
 
-	// The command finishes going out first
+	// The command finishes going out first, then its last bit is read,
+	// then the answer comes
 	if _, answered, sent := k.tick(keyboardSendCycles); !sent || answered {
 		t.Error("the command did not finish going out before the answer")
 	}
-	if _, answered, _ := k.tick(keyboardAnswerCycles); !answered {
+	if _, answered, _ := k.tick(keyboardHoldCycles + keyboardAnswerCycles); !answered {
 		t.Error("the keyboard never answered")
 	}
 }
@@ -182,7 +183,7 @@ func TestTheKeyboardReachesTheShiftRegister(t *testing.T) {
 	v.keyboard.putKey(a, true)
 
 	// The processor shifts the inquiry out
-	v.poke(viaAddress(viaRegShift), keyboardCmdInquiry)
+	sendToTheKeyboard(v, keyboardCmdInquiry)
 
 	// Neither event has happened yet
 	if v.mos.Read(13)&viaIntShiftRegister != 0 {
@@ -206,13 +207,101 @@ func TestTheKeyboardReachesTheShiftRegister(t *testing.T) {
 	}
 }
 
+const (
+	// The shift register modes the ROM uses, in the ACR
+	shiftInExternally  = 0x0c
+	shiftOutPhi2       = 0x18
+	shiftOutExternally = 0x1c
+)
+
+/*
+sendToTheKeyboard writes a command as the ROM of the Plus does, at $4025a4: a
+byte of zeros shifted out under φ2 first, which pulls the data line low for
+the keyboard to start its clock, then the command shifted out under that
+clock
+*/
+func sendToTheKeyboard(v *via, command uint8) {
+	v.poke(viaAddress(viaRegAux), shiftOutPhi2)
+	v.poke(viaAddress(viaRegShift), 0)
+	v.tick(4 * viaClockDivider) // the first bit goes out
+	v.poke(viaAddress(viaRegAux), shiftOutExternally)
+	v.poke(viaAddress(viaRegShift), command)
+}
+
 // listenForTheKeyboard does what the ROM does once the command has gone out:
-// the shift register turned around to shift in on the keyboard's clock, and
-// read, which starts it listening
+// it waits for the keyboard to have read the last bit, then turns the shift
+// register around to shift in on the keyboard's clock, and reads it, which
+// starts it listening
 func listenForTheKeyboard(v *via) {
-	const viaRegAuxControl, shiftInExternally = 11, 0x0c
-	v.poke(viaAddress(viaRegAuxControl), shiftInExternally)
+	v.tick(keyboardHoldCycles)
+	turnAround(v)
+}
+
+// turnAround sets the shift register to shift in and starts it, at once
+func turnAround(v *via) {
+	v.poke(viaAddress(viaRegAux), shiftInExternally)
 	v.peek(viaAddress(viaRegShift))
+}
+
+/*
+The keyboard clocks nothing out of the shift register until the Macintosh
+pulls the data line low. Writing a command in the mode that shifts out under
+the keyboard's clock does not: after an answer the line is high, and stays
+so. A driver that skips the ROM's byte of zeros waits for ever.
+*/
+func TestTheKeyboardWaitsForTheDataLineToGoLow(t *testing.T) {
+	v, _, _ := newTestVia(t)
+
+	// An exchange first, which leaves the line high
+	sendToTheKeyboard(v, keyboardCmdModel)
+	v.tick(keyboardSendCycles)
+	listenForTheKeyboard(v)
+	v.tick(keyboardAnswerCycles)
+	v.peek(viaAddress(viaRegShift))
+
+	v.poke(viaAddress(viaRegAux), shiftOutExternally)
+	v.poke(viaAddress(viaRegShift), keyboardCmdInquiry)
+	for i := 0; i < 10; i++ {
+		v.tick(keyboardSendCycles)
+	}
+	if v.mos.Read(13)&viaIntShiftRegister != 0 {
+		t.Fatal("the keyboard clocked the command out with the data line high")
+	}
+
+	sendToTheKeyboard(v, keyboardCmdInquiry)
+	v.tick(keyboardSendCycles)
+	if v.mos.Read(13)&viaIntShiftRegister == 0 {
+		t.Error("the keyboard did not take the command once the line was low")
+	}
+}
+
+/*
+The keyboard reads the last bit of a command 260 microseconds after the VIA
+has said it has gone. Turned around at once, the shift register lets go of
+the line, and the keyboard reads a 1: an Inquiry, $10, comes as $11, which
+is no command, and the key waiting is not reported.
+*/
+func TestALineLetGoTooSoonSpoilsTheCommand(t *testing.T) {
+	v, _, _ := newTestVia(t)
+	const a = 0x01
+
+	v.keyboard.putKey(a, true)
+	sendToTheKeyboard(v, keyboardCmdInquiry)
+	v.tick(keyboardSendCycles)
+	turnAround(v)
+	v.tick(keyboardHoldCycles + keyboardAnswerCycles)
+	if got := v.peek(viaAddress(viaRegShift)); got != keyboardNull {
+		t.Errorf("an inquiry let go of too soon got $%02x, wanted the Null of a command not known", got)
+	}
+
+	// Held as the ROM holds it, the next one gets the key
+	sendToTheKeyboard(v, keyboardCmdInquiry)
+	v.tick(keyboardSendCycles)
+	listenForTheKeyboard(v)
+	v.tick(keyboardAnswerCycles)
+	if got := v.peek(viaAddress(viaRegShift)); got != a {
+		t.Errorf("the inquiry held long enough got $%02x, wanted the key $%02x", got, a)
+	}
 }
 
 /*
@@ -226,7 +315,7 @@ func TestTheKeyboardWaitsForTheMacintoshToListen(t *testing.T) {
 	const a = 0x01
 
 	v.keyboard.putKey(a, true)
-	v.poke(viaAddress(viaRegShift), keyboardCmdInquiry)
+	sendToTheKeyboard(v, keyboardCmdInquiry)
 	v.tick(keyboardSendCycles)
 
 	// Long past when the answer was due, with nobody listening
@@ -237,7 +326,7 @@ func TestTheKeyboardWaitsForTheMacintoshToListen(t *testing.T) {
 		t.Fatalf("the shift register holds $%02x before the Macintosh listens, wanted the command", got)
 	}
 
-	listenForTheKeyboard(v)
+	turnAround(v)
 	v.tick(1)
 	if v.mos.Read(13)&viaIntShiftRegister == 0 {
 		t.Fatal("the answer did not arrive once the Macintosh listened")
@@ -254,12 +343,12 @@ func TestAKeyWaitingWhenACommandComesIsNotLost(t *testing.T) {
 	const a = 0x01
 
 	v.keyboard.putKey(a, true)
-	v.poke(viaAddress(viaRegShift), keyboardCmdInquiry)
+	sendToTheKeyboard(v, keyboardCmdInquiry)
 	v.tick(keyboardSendCycles)
-	v.tick(keyboardAnswerCycles)
+	v.tick(keyboardHoldCycles + keyboardAnswerCycles)
 
 	// The Macintosh gives up on that inquiry and sends another
-	v.poke(viaAddress(viaRegShift), keyboardCmdInquiry)
+	sendToTheKeyboard(v, keyboardCmdInquiry)
 	v.tick(keyboardSendCycles)
 	listenForTheKeyboard(v)
 	v.tick(keyboardAnswerCycles)

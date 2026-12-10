@@ -39,6 +39,10 @@ type via struct {
 	// register to listen for it, see tick
 	keyboardAnswer        uint8
 	keyboardAnswerWaiting bool
+	// keyboardCommand is a byte written to the shift register for the
+	// keyboard to clock out, which it does once the data line is low
+	keyboardCommand        uint8
+	keyboardCommandWaiting bool
 
 	// eClockRemainder accumulates the processor cycles not yet passed to
 	// the chip, which is clocked at a tenth of the processor
@@ -88,6 +92,7 @@ const (
 
 func newVia(mm *memoryManager, v *video, d *iwm, c *component.AppleRTC, k *keyboard, mo *mouse, so *sound) *via {
 	via := &via{mm: mm, video: v, iwm: d, rtc: c, keyboard: k, mouse: mo, sound: so}
+	k.dataLow = via.mos.DataLineLow
 	via.reset()
 	return via
 }
@@ -97,6 +102,7 @@ func (v *via) reset() {
 	v.mos.SetInputA(viaPortAResetInputs)
 	v.mos.SetInputB(viaPortBResetInputs)
 	v.eClockRemainder = 0
+	v.keyboardCommandWaiting = false
 	v.applyPortA()
 	v.applyPortB()
 }
@@ -149,16 +155,24 @@ func (v *via) poke(address uint32, value uint8) {
 		v.applyPortA()
 	case 0, 2:
 		v.applyPortB()
-	case 10:
-		// A byte shifted out is a command for the keyboard. An answer
-		// still waiting for the last one goes back to the keyboard first,
-		// so that a key it reported is not lost
+	case 10, 11:
+		/*
+			A byte written to shift out under the keyboard's clock is a
+			command for it. An answer still waiting for the last one goes
+			back to the keyboard first, so that a key it reported is not
+			lost. The keyboard only starts clocking it out once the data
+			line is low, see tick; the shift register set to anything
+			else before then takes it back.
+		*/
 		if command, sent := v.mos.TakeShiftedOut(); sent {
 			if v.keyboardAnswerWaiting {
 				v.keyboardAnswerWaiting = false
 				v.keyboard.giveBack(v.keyboardAnswer)
 			}
-			v.keyboard.command(command)
+			v.keyboardCommand, v.keyboardCommandWaiting = command, true
+		}
+		if !v.mos.ShiftingOutExternally() {
+			v.keyboardCommandWaiting = false
 		}
 	}
 }
@@ -261,6 +275,11 @@ by itself, which is how the machine makes a tone, and that bit is the one
 that enables the sound.
 */
 func (v *via) tick(cycles uint64) {
+	if v.keyboardCommandWaiting && v.mos.DataLineLow() {
+		v.keyboardCommandWaiting = false
+		v.keyboard.command(v.keyboardCommand)
+	}
+
 	answer, answered, sent := v.keyboard.tick(cycles)
 	switch {
 	case sent:

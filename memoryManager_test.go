@@ -228,3 +228,36 @@ func TestTheFourPortsAreDecoded(t *testing.T) {
 		}
 	}
 }
+
+/*
+A byte read at an odd address of the SCC resets it, which a CLR of one of its
+write addresses does, reading first. A word read is not one, though the
+processor makes it of two bytes here. What is written to the register 15 of
+a channel reads back, until a reset clears it.
+*/
+func TestAnOddReadResetsTheSCC(t *testing.T) {
+	m := newTestMemoryManager(4096)
+	const aControlWrite, aControlRead = 0xbffffb, 0x9ffffa
+	register15 := func() uint8 {
+		m.Poke(aControlWrite, 15) // the pointer at 7, and point high
+		return m.Peek(aControlRead)
+	}
+	m.Poke(aControlWrite, 15)
+	m.Poke(aControlWrite, 0x08)
+
+	// A word read leaves it be
+	m.Peek(aControlRead)
+	m.Peek(aControlRead + 1)
+	m.scc.Tick(20)
+	if got := register15(); got != 0x08 {
+		t.Fatalf("the register 15 reads $%02x after a word read, wanted the $08 written", got)
+	}
+
+	// A byte read at the odd address resets it
+	m.scc.Tick(20)
+	m.Peek(aControlRead + 1)
+	m.scc.Tick(20)
+	if got := register15(); got != 0 {
+		t.Errorf("the register 15 reads $%02x after a read at an odd address, wanted it reset", got)
+	}
+}
