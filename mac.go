@@ -212,6 +212,9 @@ func newMac(config *Configuration, r *storage.Rom, disks []storage.BlockDisk,
 	c.SetAppleTalk(config.AppleTalk != "")
 	k := newKeyboard()
 	k.model = model.keyboardModel
+	if model.keyboardModel == keyboardM0110 {
+		k.hold = 0 // see keyboard.go
+	}
 	mo := newMouse()
 	so := newSound(mm)
 
@@ -553,6 +556,12 @@ func (m *Mac) SerialReceive(modem bool, data []uint8) {
 
 func (m *Mac) PutKey(code uint8, down bool) {
 	m.keyboard.putKey(code, down)
+}
+
+// KeyboardFull tells whether the keyboard has no room for another key, which
+// PutKey would drop: the machine has not taken the ones before yet
+func (m *Mac) KeyboardFull() bool {
+	return m.keyboard.full()
 }
 
 // KeyCodes returns the raw transition codes of the United States keyboard,
