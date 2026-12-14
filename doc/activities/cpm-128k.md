@@ -20,12 +20,12 @@ Macintosh Plus](cpm.md) goes through the commands in more detail.
 
 - **izmac**, started as a 128K with `-model 128k`, which downloads the ROM of
   the 128K by itself the first time and keeps it as `izmac_128k.rom`.
-- **`cpm68k400.dsk`**, the 400K boot diskette of CP/M-68K, from the v1.1
+- **`cpm68kmac_400.dsk`**, the 400K boot diskette of CP/M-68K, from the v1.2
   release of cpm68kmac: open
-  [its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1) and
-  download `cpm68k400.dsk` from its assets. It is in izmac's repository too,
+  [its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.2) and
+  download `cpm68kmac_400.dsk` from its assets. It is in izmac's repository too,
   as
-  [test_images/cpm68k400.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/cpm68k400.dsk).
+  [test_images/cpm68kmac_400.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/cpm68kmac_400.dsk).
 - **A blank diskette**, `data.dsk`, a file of 400K of zeros, made in a
   terminal of your computer:
 
@@ -35,7 +35,7 @@ Macintosh Plus](cpm.md) goes through the commands in more detail.
 
 ### On a real Macintosh 128K
 
-`cpm68k400.dsk` has to be written on a real 400K diskette, with a device that
+`cpm68kmac_400.dsk` has to be written on a real 400K diskette, with a device that
 writes the magnetic flux, such as an Applesauce or a Greaseweazle, and go in
 the internal drive. Not on a Floppy Emu: it is the external drive, and CP/M
 started from it looks for its drive A: in the internal one, and reports read
@@ -49,7 +49,7 @@ Plus](../real-hardware.md) has more on the devices.
 1. **Start izmac as a 128K, with the diskette:**
 
    ```bash
-   izmac -model 128k cpm68k400.dsk
+   izmac -model 128k cpm68kmac_400.dsk
    ```
 
    The ROM reads the start of the diskette and finds CP/M there instead of a
@@ -100,8 +100,8 @@ Plus](../real-hardware.md) has more on the devices.
 
    ![Drive B:](images/cpm-128k/drive-b.png)
 
-What is written stays on `cpm68k400.dsk` and `data.dsk` for the next time.
-The same diskettes start the 512K, `izmac -model 512k cpm68k400.dsk
+What is written stays on `cpm68kmac_400.dsk` and `data.dsk` for the next time.
+The same diskettes start the 512K, `izmac -model 512k cpm68kmac_400.dsk
 data.dsk`, and the Plus.
 
 ## What next

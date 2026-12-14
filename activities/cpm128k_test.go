@@ -11,7 +11,7 @@ import (
 
 /*
 cpm128KScreenshots is CP/M-68K on the Macintosh 128K, from the 400K boot
-diskette of cpm68kmac v1.1: the start recorded, the files and the room on the
+diskette of cpm68kmac v1.2: the start recorded, the files and the room on the
 diskette, a blank diskette in the external drive made a CP/M disk with INIT,
 a file written on it in ED, a program copied to it with PIP and run from it.
 */

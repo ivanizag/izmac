@@ -21,10 +21,10 @@ pictures were made, and then starts CP/M from the diskette made.
 
 - **A BlueSCSI**, or another SCSI disk emulator that keeps disk images on an
   SD card, on the SCSI port of the Plus.
-- **`cpm68kdiskmaker.hda`**, the hard disk with System 6.0.8 and CP/M Disk
-  Maker, from the v1.1 release of cpm68kmac: open
-  [its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1)
-  and download `cpm68kdiskmaker.hda` from its assets. **Copy it to the SD
+- **`cpm68kmac_diskmaker.hda`**, the hard disk with System 6.0.8 and CP/M Disk
+  Maker, from the v1.2 release of cpm68kmac: open
+  [its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.2)
+  and download `cpm68kmac_diskmaker.hda` from its assets. **Copy it to the SD
   card, renamed `HD60_512.hda`.** The BlueSCSI takes the disk's place on the
   bus from the name: `HD` for a hard disk, `6` for its SCSI ID, `0` for its
   unit, and `512` for the size of its blocks. If another device already has
@@ -36,8 +36,8 @@ pictures were made, and then starts CP/M from the diskette made.
 
 ### On izmac
 
-- **`cpm68kdiskmaker.hda`**, downloaded from
-  [the release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1) as
+- **`cpm68kmac_diskmaker.hda`**, downloaded from
+  [the release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.2) as
   above.
 - **A blank diskette**, `mycpm.dsk`, a file of 800K of zeros, made in a
   terminal of your computer:
@@ -52,7 +52,7 @@ pictures were made, and then starts CP/M from the diskette made.
    with the BlueSCSI connected and no diskette in the drive. On izmac:
 
    ```bash
-   izmac cpm68kdiskmaker.hda
+   izmac cpm68kmac_diskmaker.hda
    ```
 
    The Macintosh starts System 6 from it. **Double-click the disk, *CP/M
@@ -79,7 +79,7 @@ pictures were made, and then starts CP/M from the diskette made.
 
    ![Making the diskette](images/cpm-disk-maker/making.gif)
 
-   The diskette is the same, byte for byte, as `cpm68k.dsk`, the boot
+   The diskette is the same, byte for byte, as `cpm68kmac.dsk`, the boot
    diskette of the same release. Another blank diskette put in now would
    make another one.
 
