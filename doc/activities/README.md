@@ -271,7 +271,7 @@ writes CP/M on it and checks it.
 
 <a href="cpm-128k.md"><img src="images/cpm-128k/drive-b.png" width="320" alt="CP/M-68K on the 128K"></a>
 
-The 400K CP/M diskette of cpm68kmac v1.1 on the first Macintosh, with about
+The 400K CP/M diskette of cpm68kmac v1.2 on the first Macintosh, with about
 40K for the programs: a blank diskette in the second drive made a CP/M disk,
 a file written on it, and a program copied there and run from it.
 

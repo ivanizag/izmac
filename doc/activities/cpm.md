@@ -23,17 +23,17 @@ and erases a file.
 
 ## What you need
 
-**`cpm68k.dsk`**, the boot diskette of CP/M-68K, from the v1.1 release of
+**`cpm68kmac.dsk`**, the boot diskette of CP/M-68K, from the v1.2 release of
 cpm68kmac: open
-[its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1) and
-download `cpm68k.dsk` from its assets. It is in izmac's repository too, as
-[test_images/cpm68k.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/cpm68k.dsk).
+[its release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.2) and
+download `cpm68kmac.dsk` from its assets. It is in izmac's repository too, as
+[test_images/cpm68kmac.dsk](https://github.com/ivanizag/izmac/blob/main/test_images/cpm68kmac.dsk).
 [Making the CP/M diskette with CP/M Disk Maker](cpm-disk-maker.md) makes
 the same diskette on the Macintosh itself, as on a real Plus.
 
 ### On a real Macintosh Plus
 
-Write `cpm68k.dsk` on a real diskette, as [Making the CP/M diskette with
+Write `cpm68kmac.dsk` on a real diskette, as [Making the CP/M diskette with
 CP/M Disk Maker](cpm-disk-maker.md) does on the Macintosh itself, for the
 internal drive. Not on a Floppy Emu: it is the external drive, and CP/M
 started from it looks for its drive A: in the internal one. [On a real
@@ -44,7 +44,7 @@ Macintosh Plus](../real-hardware.md) has more.
 1. **Start izmac with the diskette**:
 
    ```bash
-   izmac cpm68k.dsk
+   izmac cpm68kmac.dsk
    ```
 
    The Macintosh reads the start of the diskette and finds a program there
@@ -117,7 +117,7 @@ Macintosh Plus](../real-hardware.md) has more.
 
    ![SETUP](images/cpm/setup.png)
 
-What is written on the diskette stays on `cpm68k.dsk`, for the next time,
+What is written on the diskette stays on `cpm68kmac.dsk`, for the next time,
 and izmac can be closed at the prompt.
 
 ## What next

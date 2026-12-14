@@ -15,17 +15,17 @@ under COM, an emulator of the 8080 for CP/M-68K.
 
 ## What you need
 
-**`cpm68ksoft.hda`**, the software disk of
+**`cpm68kmac_software.hda`**, the software disk of
 [cpm68kmac](https://github.com/ivanizag/cpm68kmac), CP/M-68K for the
-Macintosh Plus: open [its v1.1
-release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.1) and
-download `cpm68ksoft.hda` from its assets. It is a hard disk with six CP/M
+Macintosh Plus: open [its v1.2
+release](https://github.com/ivanizag/cpm68kmac/releases/tag/v1.2) and
+download `cpm68kmac_software.hda` from its assets. It is a hard disk with six CP/M
 drives of software, and CP/M starts from it. [CP/M-68K on the Macintosh
 Plus](cpm.md) has more on CP/M itself.
 
 ### On a real Macintosh Plus
 
-`cpm68ksoft.hda` goes on a BlueSCSI, renamed `HD60_512.hda`, and starts CP/M
+`cpm68kmac_software.hda` goes on a BlueSCSI, renamed `HD60_512.hda`, and starts CP/M
 with no diskette in the drive. The letter prints on a real ImageWriter or
 ImageWriter II on the printer port. [On a real Macintosh
 Plus](../real-hardware.md) has more.
@@ -35,7 +35,7 @@ Plus](../real-hardware.md) has more.
 1. **Start izmac with the disk**:
 
    ```bash
-   izmac cpm68ksoft.hda
+   izmac cpm68kmac_software.hda
    ```
 
    There is no diskette, so the Macintosh starts from the hard disk, which
@@ -98,7 +98,7 @@ Plus](../real-hardware.md) has more.
    ![The printed letter](images/wordstar/printed-page.png)
 
 **Type `X` to leave WordStar**, back to `G>`. The letter stays on
-`cpm68ksoft.hda`.
+`cpm68kmac_software.hda`.
 
 ## What next
 

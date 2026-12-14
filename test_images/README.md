@@ -44,10 +44,10 @@ so that the pictures it shows are what the reader will see:
 | `fetch.sit` | 480K | Fetch 3.0.3, the FTP program of Dartmouth College, in StuffIt, which izmac unpacks onto a disk of its own |
 | `system1.dsk` | 400K | The System Disk of January 1984, System 0.97 and Finder 1.0, as WinWorld keeps it |
 | `writepaint.dsk` | 400K | MacWrite and MacPaint 1.0, of January 1984, with the same System, the diskette sold with the Macintosh 128K, and the one izmac starts on the 128K and the 512K when nothing is named |
-| `cpm68k.dsk` | 800K | CP/M-68K 1.3 for the Macintosh Plus, the boot diskette of the v1.1 release of [cpm68kmac](https://github.com/ivanizag/cpm68kmac), with DRI's utilities, MicroEMACS and TE |
-| `cpm68k400.dsk` | 400K | CP/M-68K 1.3 for the Macintosh 128K and 512K, the 400K boot diskette of the v1.1 release of cpm68kmac, with PIP, STAT, ED, DDT, DUMP, SD, INIT, MORE, FIND, SETUP and EJECT |
-| `cpm68ksoft.zip` | 3.0M | the software disk of the same release, `cpm68ksoft.hda`, a bootable 72M hard disk of six CP/M partitions, zipped: DRI's tools, editors, languages, WordStar, dBASE II and games |
-| `cpm68kdiskmaker.zip` | 620K | the hard disk of the same release, `cpm68kdiskmaker.hda`, 20M, zipped: System 6.0.8 and CP/M Disk Maker, which writes the CP/M boot diskette on an 800K floppy |
+| `cpm68kmac.dsk` | 800K | CP/M-68K 1.3 for the Macintosh Plus, the boot diskette of the v1.2 release of [cpm68kmac](https://github.com/ivanizag/cpm68kmac), with DRI's utilities, MicroEMACS and TE |
+| `cpm68kmac_400.dsk` | 400K | CP/M-68K 1.3 for the Macintosh 128K and 512K, the 400K boot diskette of the v1.2 release of cpm68kmac, with PIP, STAT, ED, DDT, DUMP, SD, INIT, MORE, FIND, SETUP and EJECT |
+| `cpm68kmac_software.zip` | 3.0M | the software disk of the same release, `cpm68kmac_software.hda`, a bootable 72M hard disk of six CP/M partitions, zipped: DRI's tools, editors, languages, WordStar, dBASE II and games |
+| `cpm68kmac_diskmaker.zip` | 620K | the hard disk of the same release, `cpm68kmac_diskmaker.hda`, 20M, zipped: System 6.0.8 and CP/M Disk Maker, which writes the CP/M boot diskette on an 800K floppy |
 | `turbogopher.bin` | 257K | TurboGopher 1.0.5, of 1992, the Gopher program of the University of Minnesota, in MacBinary, from the Info-Mac CD of May 1993 |
 | `linux-plus.dsk` | 800K | Nugget Linux 0.5, its single diskette, which starts a shell |
 | `linux-plus-set.dsk`, `linux-plus-set-2.dsk` | 800K each | Nugget Linux 0.5, the two diskettes of its set with networking and the desktop |
