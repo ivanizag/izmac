@@ -51,6 +51,12 @@ the last one 260 microseconds after the VIA has said the byte has gone: a
 Macintosh that turns the register around before then lets the line go high,
 and the keyboard reads the bit 0 of the command as a 1. The ROM waits a
 quarter of a millisecond for it.
+
+That is the M0110A of the Plus. The 64K ROM of the 128K and the 512K turns
+the register around to listen as soon as the VIA has said the command has
+gone, which leaves the line high at once, and those machines type: their
+M0110 must read the last bit by then. It reads it at once here. (Inferred
+from the ROM; the M0110's timing is not documented that we know of.)
 */
 type keyboard struct {
 	// queue holds the transitions waiting to be reported, a prefix
@@ -75,6 +81,11 @@ type keyboard struct {
 	// incoming is the command being clocked in, which the keyboard only
 	// knows whole once it has read its last bit
 	incoming uint8
+
+	// hold is how long after the VIA has said a command has gone the
+	// keyboard reads its last bit: keyboardHoldCycles, or none for the
+	// M0110 (see mac.go)
+	hold uint64
 
 	// dataLow tells whether the Macintosh is holding the data line low,
 	// which is what the last bit of a command is read from. The VIA
@@ -165,7 +176,14 @@ const (
 )
 
 func newKeyboard() *keyboard {
-	return &keyboard{queue: make([]uint8, 0, keyboardQueueLimit), model: keyboardModel}
+	return &keyboard{queue: make([]uint8, 0, keyboardQueueLimit), model: keyboardModel,
+		hold: keyboardHoldCycles}
+}
+
+// full tells whether a key put now would be dropped, the queue having no
+// room for it with the prefixes it may need
+func (k *keyboard) full() bool {
+	return len(k.queue) >= keyboardQueueLimit-2
 }
 
 // PutKey queues a transition. The code is the raw one the keyboard sends,
@@ -174,7 +192,7 @@ func newKeyboard() *keyboard {
 // goes with the shift key around it, and down says whether the key went down
 // or came up.
 func (k *keyboard) putKey(code uint8, down bool) {
-	if len(k.queue) >= keyboardQueueLimit-2 {
+	if k.full() {
 		return
 	}
 
@@ -269,8 +287,13 @@ func (k *keyboard) tick(cycles uint64) (value uint8, answered bool, sent bool) {
 
 		switch k.stage {
 		case keyboardSending:
+			if k.hold == 0 {
+				// read as the last bit goes, when the line is that bit
+				k.heard(k.incoming)
+				return 0, false, true
+			}
 			k.stage = keyboardHolding
-			k.delay = keyboardHoldCycles
+			k.delay = k.hold
 			return 0, false, true
 		case keyboardHolding:
 			value := k.incoming

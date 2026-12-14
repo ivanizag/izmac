@@ -449,3 +449,35 @@ func TestThePlusOfTheKeypadIsAShiftedArrow(t *testing.T) {
 		}
 	}
 }
+
+/*
+The M0110 of the 128K and the 512K reads the last bit of a command at once:
+their ROM turns the shift register around as soon as the VIA has said the
+command has gone, and they type.
+*/
+func TestTheM0110ReadsTheLastBitAtOnce(t *testing.T) {
+	v, _, _ := newTestVia(t)
+	v.keyboard.hold = 0
+	const a = 0x01
+
+	v.keyboard.putKey(a, true)
+	sendToTheKeyboard(v, keyboardCmdInquiry)
+	v.tick(keyboardSendCycles)
+	turnAround(v)
+	v.tick(keyboardAnswerCycles)
+	if got := v.peek(viaAddress(viaRegShift)); got != a {
+		t.Errorf("an inquiry turned around at once got $%02x, wanted the key $%02x", got, a)
+	}
+}
+
+func TestAFullKeyboardSaysSo(t *testing.T) {
+	k := newKeyboard()
+	for !k.full() {
+		k.putKey(0x01, true)
+	}
+	n := len(k.queue)
+	k.putKey(0x01, true)
+	if len(k.queue) != n {
+		t.Error("a key went in past full")
+	}
+}

@@ -30,6 +30,14 @@ func typeText(m *izmac.Mac, text string) error {
 		if !ok {
 			return fmt.Errorf("no key named %v", name)
 		}
+		// the machine takes the keys as fast as it asks for them: wait
+		// for room rather than lose one, up to ten seconds
+		for waited := 0; m.KeyboardFull(); waited++ {
+			if waited == 600 {
+				return fmt.Errorf("the keyboard took no key for ten seconds")
+			}
+			m.RunFrames(1)
+		}
 		m.PutKey(code, down)
 		m.RunFrames(2)
 		return nil
