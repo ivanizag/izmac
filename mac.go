@@ -164,10 +164,9 @@ func NewMac(config *Configuration) (*Mac, error) {
 		return nil, err
 	}
 
-	// The SCSI driver is found once and given to every bare volume on the
-	// bus. A machine with nothing but proper disks on it gets none and
-	// wants none.
-	scsiDriver, err := config.ensureScsiDriver(os.Stdout)
+	// A SCSI driver that was named is read once and given to every bare
+	// volume on the bus, which otherwise take izmac's own
+	scsiDriver, err := config.scsiDriver()
 	if err != nil {
 		return nil, err
 	}

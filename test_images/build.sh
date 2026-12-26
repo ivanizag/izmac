@@ -470,8 +470,8 @@ cp "$UTILITIES2" "$WORK/utilities-2.dsk"
 cp "$PRINTING" "$WORK/printing-tools.dsk"
 cp "$WORK/teachtext" "$WORK/teachtext.bin"
 
-# The partition map and the driver of the MacPack disk, cut short, is what a
-# bare volume borrows its SCSI driver from
+# The partition map and the driver of the MacPack disk, cut short, for the test
+# of a bare volume borrowing the SCSI driver of another disk
 head -c 65536 "$CACHE/HD20SC.vhd" >"$WORK/hddriver.img"
 
 for f in system6.dsk system6.img system7.img macplus.rom hddriver.img macpaint.dsk teachtext.bin \

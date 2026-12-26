@@ -117,118 +117,9 @@ func zipOfAll(t *testing.T, entries ...zipEntry) []uint8 {
 	return buffer.Bytes()
 }
 
-// donorBytes is the made up donor as it sits on disk
-func donorBytes(t *testing.T) []uint8 {
-	t.Helper()
-
-	data, err := os.ReadFile(writeDonor(t))
-	if err != nil {
-		t.Fatal(err)
-	}
-	return data
-}
-
-/*
-The front of the image is what is kept, and it has to be enough of one for
-the SCSI driver to be read straight out of it afterwards.
-*/
-func TestTheFrontOfAZippedImageIsTaken(t *testing.T) {
-	archive := zipOf(t, "20mb.img", donorBytes(t), 4096)
-
-	data, err := frontOfZippedImage(archive)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if len(data) != scsiDriverFileBlocks*BlockSize {
-		t.Errorf("%v bytes were kept, wanted the %v blocks the layout asks for",
-			len(data), scsiDriverFileBlocks)
-	}
-
-	// And the point of it: the SCSI driver comes out of what was kept
-	scsiDriver, err := readScsiDriverAt(bytes.NewReader(data), "downloaded")
-	if err != nil {
-		t.Fatalf("the SCSI driver could not be read back out of the front of the image: %v", err)
-	}
-	if scsiDriver.Blocks() != donorScsiDriverBlocks {
-		t.Errorf("the SCSI driver came out %v blocks, wanted %v",
-			scsiDriver.Blocks(), donorScsiDriverBlocks)
-	}
-	if scsiDriver.Processor != "68000" {
-		t.Errorf("the SCSI driver is for %q", scsiDriver.Processor)
-	}
-}
-
-// An image shorter than the part wanted is not quietly padded out into
-// something that looks like a disk
-func TestAZippedImageTooShortIsAnError(t *testing.T) {
-	archive := zipOf(t, "tiny.img", donorBytes(t), scsiDriverFileBlocks-1)
-
-	if _, err := frontOfZippedImage(archive); err == nil {
-		t.Error("an image shorter than the blocks kept was accepted")
-	}
-}
-
 func TestSomethingThatIsNotAZipIsAnError(t *testing.T) {
-	if _, err := frontOfZippedImage([]uint8("this is not a zip at all")); err == nil {
+	if _, err := zippedImage([]uint8("this is not a zip at all")); err == nil {
 		t.Error("a file that is not a zip was unpacked anyway")
-	}
-}
-
-/*
-A zip holding a file with no SCSI driver in it is refused before anything is
-written, so a bad download leaves nothing behind to be picked up next time.
-*/
-func TestAZippedImageWithNoScsiDriverIsRefused(t *testing.T) {
-	archive := zipOf(t, "blank.img", nil, 4096)
-
-	data, err := frontOfZippedImage(archive)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	_, err = readScsiDriverAt(bytes.NewReader(data), "downloaded")
-	if err == nil {
-		t.Fatal("an image with no driver descriptor map gave up a SCSI driver")
-	}
-	if !strings.Contains(err.Error(), "driver descriptor map") {
-		t.Errorf("the error was %q, which does not say what is missing", err)
-	}
-}
-
-func TestTheScsiDriverIsDownloadedAndSaved(t *testing.T) {
-	server := newServer(zipOf(t, "20mb.img", donorBytes(t), 4096), http.StatusOK)
-	defer server.Close()
-
-	filename := filepath.Join(t.TempDir(), "hddriver.rom")
-	scsiDriver, err := DownloadScsiDriver(filename, server.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if scsiDriver.Blocks() != donorScsiDriverBlocks {
-		t.Errorf("the SCSI driver came out %v blocks, wanted %v",
-			scsiDriver.Blocks(), donorScsiDriverBlocks)
-	}
-	// It says where it ended up rather than where it came from, which is
-	// what the summary reports
-	if scsiDriver.source != filename {
-		t.Errorf("the SCSI driver says it came from %v, wanted %v", scsiDriver.source, filename)
-	}
-
-	saved, err := os.ReadFile(filename)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(saved) != scsiDriverFileBlocks*BlockSize {
-		t.Errorf("the file saved is %v bytes, wanted the %v blocks kept",
-			len(saved), scsiDriverFileBlocks)
-	}
-
-	// And what was saved is a disk image in its own right, so it is read
-	// back on the next run the same way any donor is
-	if _, err := ReadScsiDriver(filename); err != nil {
-		t.Errorf("the file saved does not parse as a disk with a SCSI driver: %v", err)
 	}
 }
 
@@ -319,19 +210,5 @@ func TestABadDisketteDownloadLeavesNoFile(t *testing.T) {
 		}
 
 		server.Close()
-	}
-}
-
-func TestABadScsiDriverDownloadLeavesNoFile(t *testing.T) {
-	server := newServer([]uint8("<html>not a disk</html>"), http.StatusOK)
-	defer server.Close()
-
-	filename := filepath.Join(t.TempDir(), "hddriver.rom")
-
-	if _, err := DownloadScsiDriver(filename, server.URL); err == nil {
-		t.Fatal("a download that is not a disk image was accepted")
-	}
-	if _, err := os.Stat(filename); err == nil {
-		t.Error("a broken download was left on the disk")
 	}
 }

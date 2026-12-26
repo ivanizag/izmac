@@ -13,11 +13,10 @@ import (
 )
 
 /*
-The three things izmac needs and can not carry: the ROM, a SCSI driver for the
-disks that have none of their own, and a diskette to boot when nothing at all
-was named. All of it is somebody else's software, so none of it is distributed
-and all of it is fetched on demand. Whether to fetch is the caller's decision;
-this only does it.
+The two things izmac needs and can not carry: the ROM, and a diskette to boot
+when nothing at all was named. Both are somebody else's software, so neither is
+distributed and both are fetched on demand. Whether to fetch is the caller's
+decision; this only does it.
 
 They are fetched the same way and saved on the same terms. What is downloaded
 is checked before anything is written, so a download that turns out to be
@@ -68,53 +67,6 @@ func DownloadRom(filename string, url string) (*Rom, error) {
 	}
 
 	return r, nil
-}
-
-const (
-	/*
-		scsiDriverFileBlocks is how much of the donor is kept. It only has to
-		reach past the SCSI driver, and every disk Apple's formatter writes
-		puts that inside the first hundred or so blocks. Keeping too much
-		costs nothing and keeping too little is caught: the image is parsed
-		before it is written and a driver past the end is a read that fails.
-	*/
-	scsiDriverFileBlocks = 128
-
-	// scsiDriverDownloadLimit bounds what is read for a SCSI driver. The
-	// disks that carry one come zipped and the smallest of them are tens of
-	// kilobytes.
-	scsiDriverDownloadLimit = 4 << 20
-)
-
-/*
-DownloadScsiDriver fetches a disk image with a SCSI driver on it and keeps the
-front of it in filename. What is saved is not a driver on its own but the
-first blocks of a disk, the driver descriptor map and the partition map along
-with it, so that it parses as the disk image it is.
-*/
-func DownloadScsiDriver(filename string, url string) (*ScsiDriver, error) {
-	archive, err := download(url, scsiDriverDownloadLimit, "SCSI driver")
-	if err != nil {
-		return nil, err
-	}
-
-	data, err := frontOfZippedImage(archive)
-	if err != nil {
-		return nil, fmt.Errorf("what was downloaded from %v is no use: %w", url, err)
-	}
-
-	scsiDriver, err := readScsiDriverAt(bytes.NewReader(data), url)
-	if err != nil {
-		return nil, fmt.Errorf("what was downloaded is not a disk with a SCSI driver: %w", err)
-	}
-
-	err = os.WriteFile(filename, data, 0o600)
-	if err != nil {
-		return nil, fmt.Errorf("can not save the SCSI driver: %w", err)
-	}
-
-	scsiDriver.source = filename
-	return scsiDriver, nil
 }
 
 /*
@@ -190,32 +142,6 @@ func theOneFileIn(archive []uint8) (*zip.File, error) {
 	}
 
 	return nil, fmt.Errorf("the zip holds no file")
-}
-
-/*
-frontOfZippedImage takes the first blocks of the one disk image in a zip. The
-image inside is far bigger than the part wanted, so it is read up to the
-length needed and no further rather than unpacked whole.
-*/
-func frontOfZippedImage(archive []uint8) ([]uint8, error) {
-	entry, err := theOneFileIn(archive)
-	if err != nil {
-		return nil, err
-	}
-
-	file, err := entry.Open()
-	if err != nil {
-		return nil, err
-	}
-	defer file.Close()
-
-	data := make([]uint8, scsiDriverFileBlocks*BlockSize)
-	_, err = io.ReadFull(file, data)
-	if err != nil {
-		return nil, fmt.Errorf("the zip holds %v, which is too short to be a disk: %w",
-			entry.Name, err)
-	}
-	return data, nil
 }
 
 /*

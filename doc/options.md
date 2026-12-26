@@ -41,7 +41,7 @@ Both frontends take all of these.
 | `-share <folder>` | | serve a folder of your computer to the machine as an AppleShare volume, to read and write, with a file server on the AppleTalk network. Turns AppleTalk on. See [AppleTalk](appletalk.md) |
 | `-sharename <name>` | the name of your computer | the name the file server of `-share` goes by in the Chooser |
 | `-persist` | off | keep the disk images unpacked out of an archive, mended, or made for loose files and folders, as `izmac_` files on the working directory, writable and found again on the next run. Without it they are held in memory, and lost with whatever was written to them when izmac stops. See [Disks and diskettes](disks.md) |
-| `-scsidriver <file>` | `izmac_hddriver.rom` | a disk image to borrow a SCSI driver from, for hard disk images that carry none of their own. If the option is not given and the file is not there, one is downloaded the first time a disk needs it. See [Disks and diskettes](disks.md) |
+| `-scsidriver <file>` | izmac's own | a disk image to borrow a SCSI driver from, for hard disk images that carry none of their own. See [Disks and diskettes](disks.md) |
 | `-ram <kb>` | `1024` | the memory size of the Plus in Kb, `1024` or `4096`. Those are the two the real machine could be built with. The other models have what they came with: 512 the 512K and the 512Ke, 128 the 128K |
 | `-mouse <how>` | `absolute` | `absolute` puts the pointer of the machine where yours is, `relative` pushes it by the movement of yours the way the hardware does, with your pointer captured by the window. See [Keyboard, mouse and the menu](controls.md) |
 | `-speed <mhz>` | `plus` | `plus` for the real 7.8336 MHz, `full` for as fast as your machine goes, or a number of Mhz |

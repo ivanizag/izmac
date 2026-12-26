@@ -123,9 +123,60 @@ The unit table is reached through `UTableBase` at `($11c).W` with
 `UnitNtryCnt` at `($1d2).W`. `$4021ac`, `$402216` and `$40250c` are the
 places to read for how the ROM walks it.
 
-## What is not written down here yet
+## A disk that can not start the machine
 
-The `DRVR` side. A driver of our own still needs its header laid out the way
-this ROM's Device Manager reads it, an entry in the unit table pointing at a
-device control entry, and the return convention for Prime, none of which have
-been read out of the ROM yet.
+The loop at `$4006f4` goes through the drive queue looking for a startup disk.
+It reads the boot blocks of each drive, and if they do not start with `'LK'` it
+sends the driver an eject, `csCode` 7, at `$400768`. What comes back decides
+what is next:
+
+- **no error**: the disk is taken to be out, and the machine waits for another
+  one in that drive, with the blinking diskette on the screen
+- **an error**: the drive is struck off the list and the next one is tried
+
+So the driver of a fixed disk has to refuse an eject. One that is polite about
+it leaves a machine with a disk of files next to its startup disk unable to
+start.
+
+## izmac's own driver
+
+`storage/scsidriver/scsidriver.s` is the driver izmac puts in front of a bare
+volume. It follows what *Inside Macintosh* says of the Device Manager, the Disk
+Driver and the SCSI Manager, and what is above. Its code is not derived from
+Apple's, and it knows nothing of the emulator: everything goes through `_SCSIDispatch`.
+
+The code entered at the first byte, once per disk:
+
+1. walks the partition map for the `Apple_HFS` entry
+2. calls `_DrvrInstall` for the unit 32 plus the SCSI id, which makes the device
+   control entry, points `dCtlDriver` at the header and opens the driver, by a
+   name with the id in it
+3. asks the disk with a MODE SENSE whether it is write protected
+4. adds a drive with the first number free from 8 on, its size in two words
+
+And the driver itself:
+
+| call | what it does |
+|---|---|
+| Prime | READ(10) or WRITE(10) of up to 64 blocks at a time, blind, with a transfer instruction for each block since that is where a Plus checks the handshake. Four tries |
+| Control 5, 6 | verify and format, nothing to do |
+| Control 21, 22 | the icon, and where the disk is for *Get Info* |
+| Control 23 | the kind of drive |
+| Control 65 | see below |
+| any other Control | `controlErr`, the eject among them |
+| Status 8 | the drive status |
+
+The system mounts the disk it starts from and no other. The rest are mounted by
+the application, on a disk inserted event, and one posted as the driver loads is
+flushed before there is an application to see it. So the driver asks for
+periodic time, posts the event the first time it is given some if its volume is
+not mounted, and asks for no more. Doing it once is what lets a volume dragged
+to the Trash stay there.
+
+A result is returned through `JIODone` at `($8fc).W`, unless the call was an
+immediate one, bit 9 of `ioTrap`, which just returns.
+
+To change it, edit the source and run `storage/scsidriver/build.sh`, which takes
+the 68000 binutils: `apt install binutils-m68k-linux-gnu`. The binary is in the
+repository, so building izmac takes no assembler, and a test compares the two
+where there is one.

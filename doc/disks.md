@@ -100,15 +100,15 @@ Nothing is written to the image. Reads and writes past those 96 blocks are the
 file, and the volume is the same volume afterwards as it was before — still
 good for the emulator it was made for.
 
-The SCSI driver is the one part that cannot be made up, because it is real code
-that the ROM jumps into. It is Apple's, so izmac carries none and fetches one
-the first time a disk turns out to want it, exactly as it fetches the ROM. What
-it keeps is the front of a blank disk that has a SCSI driver on it, saved as
-`izmac_hddriver.rom` on the working directory. A machine with nothing but
-properly formatted disks on it never goes looking.
+The SCSI driver is real code that the ROM jumps into, and Apple's is not izmac's
+to give away, so izmac has [one of its own](scsiboot.md#izmacs-own-driver). In
+the Finder, *Get Info* on such a disk says where it is as *SCSI ID* and a
+number. A properly formatted disk keeps using the driver it came with. Earlier
+versions downloaded a driver and saved it as `izmac_hddriver.rom`: that file is
+not used any more and can be deleted.
 
-To use a SCSI driver you already have rather than the one izmac would fetch,
-name a disk image that has one. It is only ever read:
+To use another SCSI driver instead, name a disk image that has one. It is only
+ever read:
 
 ```bash
 izmac -scsidriver bootable.img volume.dsk

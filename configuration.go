@@ -37,11 +37,11 @@ type Configuration struct {
 
 	/*
 		ScsiDriverFile is a disk image to take a SCSI driver from, for the
-		sake of the bare volumes among DiskFiles. Those carry no SCSI driver
-		and the ROM boots by loading one off the disk, so it has to be found
-		somewhere before they can be attached. Nothing is written to it and
-		nothing is written to them: the SCSI driver and the maps around it
-		are held in memory in front of the volume.
+		bare volumes among DiskFiles to use instead of the one izmac has.
+		Those carry no SCSI driver and the ROM boots by loading one off the
+		disk. Nothing is written to it and nothing is added to them: the
+		SCSI driver and the maps around it are held in memory in front of
+		the volume.
 	*/
 	ScsiDriverFile string
 
@@ -151,9 +151,6 @@ type Configuration struct {
 	// downloaded if it is not on the working directory
 	romIsDefault bool
 
-	// scsiDriverIsDefault tells the same of the SCSI driver image
-	scsiDriverIsDefault bool
-
 	// disketteFile is where the diskette booted when nothing was named on
 	// the command line is kept. There is no option for it: it is a field
 	// rather than a constant so that the tests can put it out of the way.
@@ -210,25 +207,6 @@ const (
 	// own software names them
 	PrinterPortPrinter = "printer"
 	PrinterPortModem   = "modem"
-
-	// defaultScsiDriverFile is where a borrowed SCSI driver is kept, and is
-	// not a ROM at all: it is the front of a disk image, the maps and the
-	// SCSI driver in the layout they were found in. The name says what it
-	// is for.
-	defaultScsiDriverFile = "izmac_hddriver.rom"
-
-	/*
-		defaultScsiDriverURL is a blank disk formatted by Apple's HD SC Setup,
-		out of a collection of them kept for the SCSI adapters people put in
-		real machines. It is pinned to the commit rather than the branch, so
-		that what is fetched is the file that was tested and not whatever
-		the branch has moved on to.
-	*/
-	defaultScsiDriverURL = "https://raw.githubusercontent.com/MrGasS/" +
-		"Blank-SCSI-hard-disk-images-for-Macintosh/" +
-		"1e4b92eed88b3d0b8d535e6387f6813bd40b512b/" +
-		"Blank%20Apple%20HD%20SC%20formatted%20images/" +
-		"20mb%20%5Bpce-macplus%20-%20AppleHDSC%5D.zip"
 
 	// defaultDisketteFile is where the diskette booted when nothing was
 	// named is kept
@@ -358,69 +336,14 @@ func (c *Configuration) add(image preparedImage, several bool) {
 }
 
 /*
-needsScsiDriver tells whether any of the disks is a bare volume, which is the
-only reason a SCSI driver has to be found. An image that can not be looked at
-is left alone: opening it later says so, and says it better than this could.
+scsiDriver is the SCSI driver named for the bare volumes on the bus, or nil if
+there is none, which leaves them with izmac's own. It is read whether or not a
+disk turns out to want it, so that a wrong name is not left unsaid.
 */
-func (c *Configuration) needsScsiDriver() (bool, error) {
-	for _, filename := range c.DiskFiles {
-		if data, inMemory := c.memoryImages[filename]; inMemory {
-			if storage.ClassifyData(data) == storage.KindBareVolume {
-				return true, nil
-			}
-			continue
-		}
-
-		kind, err := storage.Classify(filename)
-		if err != nil {
-			continue
-		}
-		if kind == storage.KindBareVolume {
-			return true, nil
-		}
-	}
-	return false, nil
-}
-
-/*
-ensureScsiDriver finds a SCSI driver for the bare volumes on the bus, if there
-are any. Those carry none of their own and the ROM boots by loading one off
-the disk, so one has to be borrowed before they can be attached; what is
-missing around it is made up when they are.
-
-A SCSI driver named on the command line is used as it is and never
-downloaded. The default one is fetched if it is not there already, the way
-the ROM is. A machine with nothing but properly formatted disks on it needs
-none of this and never goes looking.
-*/
-func (c *Configuration) ensureScsiDriver(out io.Writer) (*storage.ScsiDriver, error) {
-	wanted, err := c.needsScsiDriver()
-	if err != nil {
-		return nil, err
-	}
-	if !wanted {
+func (c *Configuration) scsiDriver() (*storage.ScsiDriver, error) {
+	if c.ScsiDriverFile == "" {
 		return nil, nil
 	}
-
-	if _, err := os.Stat(c.ScsiDriverFile); err != nil {
-		if !c.scsiDriverIsDefault {
-			return nil, fmt.Errorf("can not open the SCSI driver image: %w", err)
-		}
-
-		fmt.Fprintf(out, "A disk with no SCSI driver on it is attached, and %v is not here.\n",
-			c.ScsiDriverFile)
-		fmt.Fprintf(out, "Downloading one from %v\n", defaultScsiDriverURL)
-
-		scsiDriver, err := storage.DownloadScsiDriver(c.ScsiDriverFile, defaultScsiDriverURL)
-		if err != nil {
-			return nil, err
-		}
-
-		fmt.Fprintf(out, "Saved as %v: %v blocks of %v code\n",
-			c.ScsiDriverFile, scsiDriver.Blocks(), scsiDriver.Processor)
-		return scsiDriver, nil
-	}
-
 	return storage.ReadScsiDriver(c.ScsiDriverFile)
 }
 
@@ -503,9 +426,9 @@ func (c *Configuration) AddFlags(fs *flag.FlagSet) {
 			"again on the next run. Without it they are held in memory, "+
 			"and lost with what was written to them when izmac stops")
 	fs.StringVar(&c.ScsiDriverFile, "scsidriver", c.ScsiDriverFile,
-		"a disk image to borrow a SCSI driver from, needed only to attach a "+
-			"bare volume, an image with no partition map on it. Nothing is "+
-			"written to either")
+		"a disk image to borrow a SCSI driver from, for the bare volumes, "+
+			"the images with no partition map on them, to use instead of "+
+			"izmac's own. Nothing is written to it")
 	fs.StringVar(&c.PramFile, "pram", c.PramFile,
 		"path to the file where the parameter RAM is persisted: "+
 			defaultPramFile+" on the Plus, and one for each other model, "+
@@ -637,13 +560,6 @@ func (c *Configuration) Validate() error {
 		return fmt.Errorf("the Ethernet adapter takes an id of the SCSI bus, "+
 			"which leaves room for %v disks, %v were given",
 			scsi.TargetCount-1, len(c.DiskFiles))
-	}
-
-	if c.ScsiDriverFile == "" {
-		// No SCSI driver was named, take the default one and allow
-		// downloading it, which only happens if a disk turns out to want it
-		c.ScsiDriverFile = defaultScsiDriverFile
-		c.scsiDriverIsDefault = true
 	}
 
 	if len(c.Diskettes) > DriveCount {

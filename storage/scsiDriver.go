@@ -1,6 +1,7 @@
 package storage
 
 import (
+	_ "embed"
 	"encoding/binary"
 	"fmt"
 	"io"
@@ -33,10 +34,13 @@ None of it is ever written to a file. buildHeader lays out everything before
 the volume and bareVolume.go holds it in memory in front of one, so a bare
 volume can go on the bus without being touched.
 
-The SCSI driver is not built here either. It is real Macintosh code, lifted
-from a disk that already has one, for the same reason izmac does not carry a
-ROM: it is Apple's code and not ours to hand out.
+The SCSI driver is izmac's own, written for this and assembled from
+scsidriver/scsidriver.s, since Apple's is not ours to hand out. One can also
+be borrowed from a disk that already has it, to run a volume with that one.
 */
+
+//go:embed scsidriver/scsidriver.bin
+var ownScsiDriver []uint8
 
 const (
 	// driverDescriptorSize is the block 0 record, 'ER' and what follows
@@ -67,23 +71,28 @@ are found on a working disk.
 const (
 	statusPartitionMap = 0x37
 	statusVolume       = 0xb7
+
+	// statusDriver is valid, allocated, in use, bootable, readable and
+	// writable, and that the code does not care where it is loaded
+	statusDriver = 0x7f
 )
 
-// ScsiDriver is the SCSI driver taken off a disk that already boots, along
-// with the partition map entry that describes it
+// ScsiDriver is the SCSI driver to put in front of a volume, izmac's own or one
+// taken off a disk that already boots, along with the partition map entry that
+// describes it
 type ScsiDriver struct {
 	// code is the SCSI driver itself, a whole number of blocks
 	code []uint8
 
 	/*
-		entry is the whole block the donor's partition map spends on the
-		SCSI driver, carried over as it is rather than built again. Past the
-		fields Inside Macintosh documents there is more in there, a table
-		the SCSI driver reads to find itself, and since the driver being
-		described is the same one byte for byte, everything the donor said
-		about it still holds. Building the entry instead means writing out
-		fields nobody here understands, and a SCSI driver that loads and
-		then stops without a word.
+		entry is the whole block the partition map spends on the SCSI
+		driver. That of a donor is carried over as it is rather than built
+		again. Past the fields Inside Macintosh documents there is more in
+		there, a table Apple's driver reads to find itself, and since the
+		driver being described is the same one byte for byte, everything the
+		donor said about it still holds. Building the entry instead means
+		writing out fields nobody here understands, and a SCSI driver that
+		loads and then stops without a word.
 	*/
 	entry []uint8
 
@@ -99,6 +108,30 @@ type ScsiDriver struct {
 // and the partition map entry both count in
 func (s *ScsiDriver) Blocks() uint32 {
 	return uint32(len(s.code) / BlockSize)
+}
+
+/*
+OwnScsiDriver is the SCSI driver izmac carries. It finds the volume through the
+partition map and wants nothing from its own entry, which so has only the
+fields Inside Macintosh documents.
+*/
+func OwnScsiDriver() *ScsiDriver {
+	const processor = "68000"
+
+	entry := make([]uint8, BlockSize)
+	binary.BigEndian.PutUint16(entry, partitionSignature)
+	copy(entry[16:48], "izmac")
+	copy(entry[48:80], "Apple_Driver")
+	binary.BigEndian.PutUint32(entry[88:], statusDriver)
+	binary.BigEndian.PutUint32(entry[96:], uint32(len(ownScsiDriver))) // pmBootSize
+	copy(entry[120:136], processor)
+
+	return &ScsiDriver{
+		code:      ownScsiDriver,
+		entry:     entry,
+		Processor: processor,
+		source:    "izmac",
+	}
 }
 
 /*
@@ -216,21 +249,6 @@ func (s *ScsiDriver) readEntry(r io.ReaderAt, scsiDriverBlock uint32) error {
 }
 
 /*
-bareVolumeError is what to tell someone holding an image the machine can not
-use. It names the way out, which is not something they could work out from
-the blinking diskette the ROM would otherwise leave them with.
-*/
-func bareVolumeError(filename string) error {
-	return fmt.Errorf("%v is a bare HFS volume, with no partition map and no "+
-		"SCSI driver on it. Images like this one are made for the emulators that "+
-		"patch the ROM to supply a driver of their own, and the ROM izmac runs "+
-		"boots by loading one off the disk. Name a disk that has one and izmac "+
-		"makes up the rest as it goes, writing to neither:\n"+
-		"    izmac -scsidriver <a disk that boots> %v",
-		filename, filename)
-}
-
-/*
 buildHeader lays out the driver descriptor map, the partition map and the
 SCSI driver, which is everything that comes before the volume on a disk the ROM
 can boot. It is the same bytes whether they are written to an image or kept
@@ -260,7 +278,7 @@ func buildHeader(scsiDriver *ScsiDriver, volumeBlocks uint32) []uint8 {
 		status uint32
 	}{
 		{"Apple", "Apple_partition_map", partitionMapStart, partitionMapBlocks, statusPartitionMap},
-		{"", "", scsiDriverStart, scsiDriverBlocks, 0}, // the donor's, copied below
+		{"", "", scsiDriverStart, scsiDriverBlocks, 0}, // the driver's own, copied below
 		{"MacOS", "Apple_HFS", volumeStart, volumeBlocks, statusVolume},
 	}
 
