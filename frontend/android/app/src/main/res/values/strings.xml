@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">izmac</string>
+
+    <string name="ok">OK</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="later">Later</string>
+    <string name="back">Back</string>
+    <string name="delete">Delete</string>
+    <string name="duplicate">Duplicate</string>
+    <string name="rename">Rename</string>
+    <string name="name">Name</string>
+    <string name="create">Create</string>
+
+    <!-- Home -->
+    <string name="macintoshes">Macintoshes</string>
+    <string name="disks">Disks</string>
+    <string name="settings">Settings</string>
+    <string name="settings_of">Settings of %1$s</string>
+    <string name="new_macintosh">New Macintosh</string>
+    <string name="first_time">The first time a Macintosh is turned on, its ROM is downloaded from the Internet Archive, and the diskette it starts with if it has none of yours.</string>
+    <string name="is_on">On, and waiting for you</string>
+    <string name="is_asleep">Where you left it</string>
+    <string name="turn_off_asleep">It starts from the beginning the next time, and what was not saved on a disk is lost. It is better to open it and choose Shut Down in its Special menu.</string>
+    <string name="started_afresh">The Macintosh could not go on from where you left it, and has started from the beginning: %1$s.</string>
+    <string name="in_use_asleep">in %1$s, where you left it</string>
+    <string name="asleep_explained">In a Macintosh that is where you left it: turn it off first</string>
+    <string name="shares_disk">%1$s shares a disk with %2$s</string>
+    <string name="shares_asleep">%1$s is where you left it, and only one of them can have the disk. Go to it to choose Shut Down, or turn it off: it starts from the beginning the next time, and what was not saved on a disk is lost.</string>
+    <string name="shares_disk_on">%1$s is on, and only one of them can have the disk. It is better to choose Shut Down in its Special menu than to turn it off here: what is not saved on a disk is lost.</string>
+    <string name="go_to_other">Go to it</string>
+    <string name="turn_it_off">Turn it off</string>
+    <string name="still_starting">%1$s is still starting</string>
+
+    <!-- Models -->
+    <string name="model">Model</string>
+    <string name="about_plus">1986. The one to choose: hard disks, 800K diskettes, up to 4 MB, and System 6 or 7</string>
+    <string name="about_512ke">1986. 800K diskettes, 512K of memory and no hard disk</string>
+    <string name="about_512k">1984. The Fat Mac: 400K diskettes and 512K of memory</string>
+    <string name="about_128k">1984. The first one: 400K diskettes and 128K of memory</string>
+
+    <!-- Disks -->
+    <string name="diskettes">Diskettes</string>
+    <string name="hard_disks">Hard disks</string>
+    <string name="from_files">Add from Files</string>
+    <string name="new_disk">New disk</string>
+    <string name="new_disk_title">New empty disk</string>
+    <string name="untitled">Untitled</string>
+    <string name="size_800">Diskette, 800K</string>
+    <string name="size_400">Diskette, 400K, for any model</string>
+    <string name="size_5m">Hard disk, 5 MB</string>
+    <string name="size_20m">Hard disk, 20 MB</string>
+    <string name="size_40m">Hard disk, 40 MB</string>
+    <string name="size_80m">Hard disk, 80 MB</string>
+    <string name="about_disks">Add disk images, archives with software in them, or loose files, which are put on a disk of their own. They are copied here for the Macintosh to write on, and your files are not touched. Export a disk to have it back with what was saved on it.</string>
+    <string name="adding">Adding…</string>
+    <string name="added_others">Added to your disks, but there was none that fits here</string>
+    <string name="in_internal">in the internal drive</string>
+    <string name="in_external">in the external drive</string>
+    <string name="connected">connected already</string>
+    <string name="to_download">to be downloaded</string>
+    <string name="downloading">Downloading %1$s…</string>
+    <string name="download_software">Download software…</string>
+    <string name="software">Software to download</string>
+    <string name="here_already">in your disks</string>
+    <string name="downloaded">%1$s is in your disks</string>
+    <string name="actions_of">What to do with %1$s</string>
+    <string name="in_use_explained">In use: turn off the Macintosh, or eject it, first</string>
+    <string name="not_for_model">does not fit in this model</string>
+    <string name="needs_computer">packed in a way that only izmac on a computer can open</string>
+    <string name="about_it">What to do with it</string>
+    <string name="about_it_page">Its page among the activities, step by step</string>
+    <string name="info">Where it comes from</string>
+    <string name="info_of">About %1$s</string>
+    <string name="no_info">It is not one of the downloads</string>
+    <string name="comes_from">Where it comes from</string>
+    <string name="what_it_is">What it is</string>
+    <string name="the_download">The download</string>
+    <string name="download_detail">%1$s, %2$s, from the repository of izmac</string>
+    <string name="can_not_download">It can not be downloaded now: %1$s.</string>
+    <string name="download">Download</string>
+    <plurals name="diskettes_of">
+        <item quantity="one">A diskette of %2$s</item>
+        <item quantity="other">%1$d diskettes of %2$s</item>
+    </plurals>
+    <plurals name="hard_disks_of">
+        <item quantity="one">A hard disk of %2$s</item>
+        <item quantity="other">%1$d hard disks of %2$s</item>
+    </plurals>
+    <string name="no_activity">There is no activity about it</string>
+    <string name="no_scsi">This model has no SCSI port</string>
+    <string name="no_room_for_disks">There is no room for more</string>
+    <string name="is_first">It is the first it looks at already</string>
+    <string name="turn_off_first">Turn the Macintosh off first</string>
+
+    <!-- What this is -->
+    <string name="about">About izmac</string>
+    <string name="activities">Things to do with a Macintosh</string>
+    <string name="activities_about">Step by step: draw, write, program, play, and go on the network as it was done then</string>
+    <string name="repository">izmac on GitHub</string>
+    <string name="repository_about">The manual, the source, and where to tell of a problem</string>
+    <string name="about_izmac">izmac %1$s is an emulator of the first Macintoshes, from the 128K to the Plus, that runs their real ROM and software. It is free, with its source under the MIT licence.</string>
+    <string name="in_use_now">in use now</string>
+    <string name="used_by">in %1$s</string>
+    <string name="new_macintosh_with">New Macintosh with it</string>
+    <string name="export">Export a copy…</string>
+    <string name="exported">Exported</string>
+    <string name="delete_question">Delete %1$s?</string>
+    <string name="delete_disk_message">What the Macintosh has saved on it goes with it.</string>
+
+    <!-- The setup of a Macintosh -->
+    <string name="start">Start</string>
+    <string name="restart_to_use">Restart to use the changes</string>
+    <string name="go_back_to_it">Go back to it</string>
+    <string name="the_machine">Macintosh</string>
+    <string name="memory">Memory</string>
+    <string name="memory_fixed">%1$s, all it can have</string>
+
+    <string name="internal_drive">Internal drive</string>
+    <string name="external_drive">External drive</string>
+    <string name="empty">Empty</string>
+    <string name="starts_with_built_in">Starts with %1$s</string>
+    <string name="change_diskette">Change the diskette…</string>
+    <string name="take_out">Take it out</string>
+    <string name="internal_first">Put one in the internal drive first</string>
+    <string name="disk_missing">This disk is not here any more</string>
+    <string name="does_not_fit">%1$s, an 800K diskette that does not fit in this drive</string>
+    <string name="add_hard_disk">Add a hard disk…</string>
+    <string name="hard_disk_detail">Hard disk, %1$s, SCSI ID %2$d</string>
+    <string name="start_from_it">Look for a System on it first</string>
+    <string name="take_off">Disconnect it</string>
+    <string name="about_startup">It starts from a diskette with a System, or else from the hard disk.</string>
+    <string name="about_startup_several">It starts from a diskette with a System, or else from the last hard disk of the list that has one, unless its own Control Panel says otherwise.</string>
+    <string name="about_no_scsi">This model has no port for hard disks.</string>
+    <string name="about_no_scsi_kept">This model has no port for hard disks. The ones you chose are kept for when it is a Plus again.</string>
+
+    <string name="how_it_runs">How it runs</string>
+    <string name="speed">Speed</string>
+    <string name="speed_1">As the real one</string>
+    <string name="speed_2">Twice as fast</string>
+    <string name="speed_4">Four times as fast</string>
+    <string name="speed_full">As fast as it can, and uses more battery</string>
+    <string name="date">Date it starts at</string>
+    <string name="date_today">Today</string>
+    <string name="date_other">Another day…</string>
+    <string name="clipboard">Share the clipboard</string>
+    <string name="clipboard_about">What is copied on the Macintosh can be pasted here, and the other way with the Paste button</string>
+    <string name="printer">Printer</string>
+    <string name="printer_about">An ImageWriter, whose pages are saved in Pictures/izmac</string>
+
+    <string name="network">Network</string>
+    <string name="appletalk">AppleTalk</string>
+    <string name="network_off">Off</string>
+    <string name="network_local">On, with this Macintosh only</string>
+    <string name="network_wifi">On, with other emulators on the Wi-Fi</string>
+    <string name="network_for_folder">On, for the shared folder</string>
+    <string name="shared_folder">Shared folder</string>
+    <string name="shared_folder_about">The izmac folder of the Files application, as a file server in the Chooser. The Macintosh needs AppleShare in its System</string>
+    <string name="ethernet">Ethernet to the Internet</string>
+    <string name="ethernet_about">An Asante EN/SC adapter on the SCSI port. The Macintosh needs its driver and MacTCP</string>
+    <string name="no_room_for_ethernet">The adapter takes the place of a hard disk: disconnect one first</string>
+
+    <string name="rom">ROM</string>
+    <string name="rom_plus">128K ROM of the Plus</string>
+    <string name="rom_64k">64K ROM of this model</string>
+    <string name="rom_here">Here, and ready</string>
+    <string name="rom_to_download">Downloaded the first time it starts</string>
+    <string name="rom_file">Take it from a file…</string>
+    <string name="rom_forget">Download it again next time</string>
+
+    <string name="this_macintosh">This Macintosh</string>
+    <string name="duplicate_about">Another one with these settings and the same disks</string>
+    <string name="forget_pram">Forget its Control Panel</string>
+    <string name="forget_pram_about">The volume, the startup disk and what else it remembers when it is off</string>
+    <string name="pram_forgotten">It starts as new the next time</string>
+    <string name="delete_setup_about">Its disks stay in your list</string>
+    <string name="delete_setup_message">Its settings are lost. Its disks stay in your list of disks.</string>
+
+    <!-- The machine that is on -->
+    <string name="starting">Starting…</string>
+    <string name="starting_first">Starting…\n\nThe first time, the ROM is downloaded from the Internet Archive, and the diskette to start with if there is none of yours.</string>
+    <string name="did_not_start">The Macintosh did not start</string>
+    <string name="try_again">Try again</string>
+    <string name="keyboard">Keyboard</string>
+    <string name="paste">Paste</string>
+    <string name="more">More</string>
+    <string name="full_speed">Full speed</string>
+    <string name="fast_forward">Full speed while it is held</string>
+    <string name="trackpad">Touch as a trackpad</string>
+    <string name="screenshot">Save a screenshot</string>
+    <string name="restart">Restart</string>
+    <string name="restart_question">Restart the Macintosh?</string>
+    <string name="restart_message">It is turned off and on again. What is not saved on a disk is lost.</string>
+    <string name="changed_message">What you have changed is used the next time it starts. If it restarts now, what is not saved on a disk is lost.</string>
+    <string name="turn_off">Turn off</string>
+    <string name="turn_off_question">Turn off %1$s?</string>
+    <string name="turn_off_message">It is better to choose Shut Down in its Special menu. What is not saved on a disk is lost.</string>
+    <string name="all_macintoshes">All the Macintoshes</string>
+    <string name="insert">Insert</string>
+    <string name="eject">Eject</string>
+    <string name="inserted_internal">%1$s is in the internal drive</string>
+    <string name="inserted_external">%1$s is in the external drive</string>
+    <string name="hard_disk_on">Hard disk, %1$s</string>
+    <string name="about_eject">To eject a diskette, drag it to the Trash on the Macintosh. Eject here is for when it can not. Hard disks are changed in the settings.</string>
+    <string name="saved_picture">Saved in Pictures/izmac</string>
+    <string name="printed_page">The printer has finished a page: it is in Pictures/izmac</string>
+    <string name="nothing_to_paste">There is no text to paste</string>
+
+    <!-- The printed pages -->
+    <string name="printed_pages">Printed pages</string>
+    <string name="page_number">Page %1$d</string>
+    <string name="share_pdf">Share as PDF</string>
+    <string name="no_pages">Nothing has been printed.</string>
+    <string name="no_pages_chosen">Choose some page first</string>
+    <string name="about_pages">The PDF is also saved in Download/izmac, and each page is a picture in Pictures/izmac.</string>
+    <string name="delete_pages_message">Their pictures in Pictures/izmac stay there.</string>
+    <plurals name="pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="delete_pages">
+        <item quantity="one">Delete %1$d page?</item>
+        <item quantity="other">Delete %1$d pages?</item>
+    </plurals>
+</resources>

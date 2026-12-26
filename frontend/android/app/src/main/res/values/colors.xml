@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#FF4A6572</color>
+
+    <color name="background">#FFF1EEE6</color>
+    <color name="card">#FFFFFFFF</color>
+    <color name="text">#FF1E1C18</color>
+    <color name="text_secondary">#FF655F54</color>
+    <color name="accent">#FF35586A</color>
+    <color name="on_accent">#FFFFFFFF</color>
+    <color name="warning">#FFA8321F</color>
+    <color name="pressed">#33808080</color>
+</resources>

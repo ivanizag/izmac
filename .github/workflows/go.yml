@@ -47,3 +47,11 @@ jobs:
     # repository, and skip themselves when the files are not there
     - name: Test
       run: go test -v ./...
+
+    # The Go side of the Android application, a module of its own. The
+    # application itself needs the Android SDK, and is not built here
+    - name: Test the bridge of the Android application
+      working-directory: frontend/android
+      run: |
+        go vet ./bridge
+        go test -v ./bridge

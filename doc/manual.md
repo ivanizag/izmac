@@ -116,6 +116,9 @@ tracers](advanced.md).
 go run ./frontend/headless -frames 120 mydisk.img
 ```
 
+And a third, `android`, is an application for telephones and tablets, which has
+[a page of its own](../frontend/android/README.md).
+
 If you would rather have an executable than a `go run`, build one, and it
 behaves exactly like the one out of the archive:
 

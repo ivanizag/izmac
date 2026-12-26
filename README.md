@@ -26,6 +26,9 @@ On macOS it can also be installed with homebrew:
 brew install ivanizag/tap/izmac
 ```
 
+For Android there is an application, still to be built from the source: its
+[page](frontend/android/README.md) has how, and what it does.
+
 ## Running it
 
 izmac with no arguments comes up on MacPaint 1.5, downloading the ROM and a
