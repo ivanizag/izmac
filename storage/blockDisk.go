@@ -130,6 +130,28 @@ func (d *blockDiskFile) Name() string {
 	return d.name
 }
 
+/*
+Stamp tells the disk as it is now from the same one written to later: its size
+and the time it was last written, whatever its size is. What has been written
+is on the disk of the host by then, for the stamp to be good after a power cut.
+*/
+func (d *blockDiskFile) Stamp() (string, error) {
+	if !d.readOnly {
+		if err := d.file.Sync(); err != nil {
+			return "", err
+		}
+	}
+	info, err := d.file.Stat()
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("%v %v", info.Size(), info.ModTime().UnixNano()), nil
+}
+
+func (d *blockDiskFile) String() string {
+	return d.name
+}
+
 func (d *blockDiskFile) Read(block uint32) ([]uint8, error) {
 	if block >= d.blocks {
 		return nil, fmt.Errorf("the block %v is past the end of %v", block, d.name)

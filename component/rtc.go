@@ -227,6 +227,14 @@ func (r *AppleRTC) TickSecond() {
 	r.seconds++
 }
 
+// Advance moves the counter on by the seconds the machine has been stopped. A
+// clock that reads the host has nothing to advance.
+func (r *AppleRTC) Advance(seconds uint32) {
+	if !r.wallClock {
+		r.seconds += seconds
+	}
+}
+
 /*
 counter is the four byte seconds register the chip answers reads with.
 

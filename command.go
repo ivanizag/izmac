@@ -3,6 +3,7 @@ package izmac
 import (
 	"errors"
 	"fmt"
+	"time"
 )
 
 const commandChannelSize = 10
@@ -38,10 +39,9 @@ const (
 	// CommandPasteText puts text from the host on the clipboard of the
 	// machine. It is sent by Mac.PasteText(), which carries the text.
 	CommandPasteText
-	// CommandSyncDiskettes writes back what the machine has left for the
-	// diskettes without taking them out. It is sent by Mac.SyncDiskettes(),
-	// which waits for it.
-	CommandSyncDiskettes
+	// CommandSync does something the sender waits for. It is sent by
+	// Mac.SyncDiskettes(), Mac.SyncState() and Mac.SyncClock().
+	CommandSync
 )
 
 type command interface {
@@ -98,14 +98,22 @@ func (m *Mac) SendDisketteCommand(commandId int, drive int, filename string) {
 	}
 }
 
-// commandSync is a command somebody waits for, told how it went on done
+// commandSync is something to do that somebody waits for, told how it went on
+// done
 type commandSync struct {
-	id   int
+	do   func() error
 	done chan error
 }
 
 func (c *commandSync) getId() int {
-	return c.id
+	return CommandSync
+}
+
+// sync does something on the goroutine of the run loop, and waits for it
+func (m *Mac) sync(do func() error) error {
+	done := make(chan error, 1)
+	m.commandChannel <- &commandSync{do: do, done: done}
+	return <-done
 }
 
 /*
@@ -119,9 +127,50 @@ The machine has to be running, paused or not, since it is its run loop that
 answers.
 */
 func (m *Mac) SyncDiskettes() error {
-	done := make(chan error, 1)
-	m.commandChannel <- &commandSync{id: CommandSyncDiskettes, done: done}
-	return <-done
+	return m.sync(m.FlushDiskettes)
+}
+
+/*
+SyncState saves the state of the machine in a file, as SaveStateFile does, and
+waits for it to be done. As SyncDiskettes, it is for a frontend, and the
+machine has to be running, paused or not. One paused is still where its state
+has it when it goes on, and one that is not has left it behind: its disks may
+have been written to since, and then the state is not taken.
+*/
+func (m *Mac) SyncState(filename string) error {
+	return m.sync(func() error { return m.SaveStateFile(filename) })
+}
+
+/*
+PutAside saves the state of the machine, as SyncState does, and ends its run
+loop, as CommandKill does, for another to go on from there. A page half printed
+is in the state, and does not come out of the printer. With an error the
+machine is still running, paused.
+*/
+func (m *Mac) PutAside(filename string) error {
+	err := m.sync(func() error {
+		m.paused.Store(true)
+		if err := m.SaveStateFile(filename); err != nil {
+			return err
+		}
+		if m.printer != nil {
+			m.printer.putAside()
+		}
+		return nil
+	})
+	if err == nil {
+		m.SendCommand(CommandKill)
+	}
+	return err
+}
+
+// SyncClock is AdvanceClock for a frontend, to be called before a machine that
+// has been paused goes on
+func (m *Mac) SyncClock(by time.Duration) {
+	m.sync(func() error {
+		m.AdvanceClock(by)
+		return nil
+	})
 }
 
 // toggleSpeed switches between the speed configured and full speed, and back
@@ -191,9 +240,9 @@ func (m *Mac) executeCommands() bool {
 				if text, carried := c.(*commandText); carried {
 					m.startPaste(text.text)
 				}
-			case CommandSyncDiskettes:
+			case CommandSync:
 				if sync, waited := c.(*commandSync); waited {
-					sync.done <- m.FlushDiskettes()
+					sync.done <- sync.do()
 				}
 			}
 		default:

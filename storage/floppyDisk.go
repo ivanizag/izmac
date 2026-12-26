@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"crypto/sha256"
 	"encoding/binary"
 	"fmt"
 	"os"
@@ -161,6 +162,26 @@ func (d *FloppyDisk) load(raw []uint8) error {
 // DiskCopy image carries the name the volume had when it was made.
 func (d *FloppyDisk) Name() string {
 	return d.name
+}
+
+// Filename is the file the diskette is written back to, empty if there is none
+// and it is only in memory
+func (d *FloppyDisk) Filename() string {
+	if d.inMemory {
+		return ""
+	}
+	return d.filename
+}
+
+// Digest is of the sectors of the diskette
+func (d *FloppyDisk) Digest() [sha256.Size]uint8 {
+	return sha256.Sum256(d.data)
+}
+
+// Tags are the ones of all the sectors, which the machine writes and a plain
+// image has no place for
+func (d *FloppyDisk) Tags() []uint8 {
+	return d.tags
 }
 
 /*
