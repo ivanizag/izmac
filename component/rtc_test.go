@@ -553,3 +553,19 @@ func TestTheClockStartsAtTheTimeGiven(t *testing.T) {
 		t.Errorf("a second on, the clock reads %v, wanted %v", got, wanted+1)
 	}
 }
+
+// The time the machine was stopped is counted, but by a clock that reads the
+// host, which has it already
+func TestTheClockIsMovedOn(t *testing.T) {
+	start := time.Date(1987, 3, 2, 10, 0, 0, 0, time.UTC)
+	r := NewAppleRTC("", false, start)
+	r.Advance(90)
+	if want := macSeconds(start) + 90; r.counter() != want {
+		t.Errorf("the clock is at %v, wanted %v", r.counter(), want)
+	}
+	r = NewAppleRTC("", true, time.Time{})
+	r.Advance(1000)
+	if gone := r.counter() - macSeconds(time.Now()); gone > 5 {
+		t.Errorf("the clock of the host has gone %v seconds", gone)
+	}
+}

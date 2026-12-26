@@ -100,6 +100,10 @@ type Mac struct {
 	paused  atomic.Bool
 	started bool
 
+	// goesOn tells Run not to start the machine over, since LoadState has put
+	// it where another was
+	goesOn bool
+
 	// readyToSwitchOff is set while the machine has been shut down and
 	// waits for the power to go, for a frontend to read. See switchOff.go.
 	readyToSwitchOff atomic.Bool
@@ -488,6 +492,25 @@ func (m *Mac) InsertDiskette(drive int, filename string) error {
 	}
 
 	return m.iwm.drives[drive].insert(disk)
+}
+
+/*
+DisketteAccesses counts the bytes read and written by the diskette drives, and
+HardDiskAccesses the commands on the blocks of the hard disks and what is moved
+by them. They only go up, and a frontend looking at them now and then knows by
+that when to light a disk in use. They are safe to call while the machine runs.
+*/
+func (m *Mac) DisketteAccesses() uint64 {
+	n := uint64(0)
+	for _, drive := range m.iwm.drives {
+		n += drive.accesses.Load()
+	}
+	return n
+}
+
+// HardDiskAccesses is as DisketteAccesses, of the hard disks
+func (m *Mac) HardDiskAccesses() uint64 {
+	return m.scsi.DiskAccesses()
 }
 
 // EjectDiskette takes the diskette out of a drive, writing back anything the

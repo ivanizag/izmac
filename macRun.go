@@ -48,14 +48,17 @@ const (
 	cyclesPerSpin = cyclesPerLine
 )
 
-// Run starts the emulation
+// Run starts the emulation, or goes on with it after LoadState
 func (m *Mac) Run() {
-	m.reset()
+	if !m.goesOn {
+		m.reset()
+	}
+	m.goesOn = false
 	m.paused.Store(false)
 
 	referenceTime := time.Now()
 	speedReferenceTime := referenceTime
-	speedReferenceCycles := uint64(0)
+	speedReferenceCycles := m.cycles
 
 	for {
 		if !m.paused.Load() {

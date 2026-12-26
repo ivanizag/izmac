@@ -90,6 +90,9 @@ type drive struct {
 	*/
 	published atomic.Pointer[mountedDiskette]
 
+	// accesses counts the bytes read and written, see DisketteAccesses
+	accesses atomic.Uint64
+
 	trace bool
 
 	/*
@@ -246,6 +249,7 @@ func (d *drive) readByte() uint8 {
 		return 0
 	}
 	d.byteReady = false
+	d.accesses.Add(1)
 
 	if !d.readable() {
 		// Too far off the speed for the bits to land in their windows:
@@ -275,6 +279,7 @@ func (d *drive) writeByte(value uint8) {
 	}
 
 	d.byteReady = false
+	d.accesses.Add(1)
 	d.trackData[d.headPosition()] = value
 	d.trackDirty = true
 }

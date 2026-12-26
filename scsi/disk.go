@@ -2,6 +2,7 @@ package scsi
 
 import (
 	"fmt"
+	"sync/atomic"
 
 	"github.com/ivanizag/izmac/storage"
 )
@@ -115,12 +116,42 @@ type Disk struct {
 	// afterDataOut is what is done with the data out once it has all
 	// arrived: written to the disk, kept in the buffer, or taken and
 	// ignored
-	afterDataOut func()
+	afterDataOut dataOutAction
 
 	// buffer is the drive's cache as WRITE BUFFER leaves it
 	buffer []uint8
 
+	// accesses counts the commands on the blocks and the bytes they move, for
+	// a frontend to know the disk is in use
+	accesses atomic.Uint64
+
 	trace bool
+}
+
+// dataOutAction is what is done with the data sent to the disk. It is a number
+// and not a function for the disk to be all data, which its state is saved as.
+type dataOutAction int
+
+const (
+	dataOutIgnored dataOutAction = iota
+	dataOutBlocks
+	dataOutBuffer
+	// dataOutDefectHeader is the header of the list of a format, with the
+	// length of the rest
+	dataOutDefectHeader
+)
+
+func (t *Disk) finishDataOut(action dataOutAction) {
+	switch action {
+	case dataOutBlocks:
+		t.completeWrite()
+	case dataOutBuffer:
+		t.completeWriteBuffer()
+	case dataOutDefectHeader:
+		t.receive(int(t.data[2])<<8|int(t.data[3]), dataOutIgnored)
+	default:
+		t.finishGood()
+	}
 }
 
 func NewDisk(id uint8, disk storage.BlockDisk, trace bool) *Disk {
@@ -212,9 +243,10 @@ func (t *Disk) putByte(value uint8) {
 		if t.index < len(t.data) {
 			t.data[t.index] = value
 			t.index++
+			t.accesses.Add(1)
 		}
 		if t.index >= len(t.data) {
-			t.afterDataOut()
+			t.finishDataOut(t.afterDataOut)
 		}
 	}
 }
@@ -228,6 +260,7 @@ func (t *Disk) getByte() uint8 {
 		if t.index < len(t.data) {
 			value = t.data[t.index]
 			t.index++
+			t.accesses.Add(1)
 		}
 		if t.index >= len(t.data) {
 			t.phase = phaseStatus
@@ -284,7 +317,7 @@ func (t *Disk) execute() {
 
 	case cmdModeSelect6:
 		// The parameters are taken and ignored: a file has no settings
-		t.receive(int(t.command[4]), t.finishGood)
+		t.receive(int(t.command[4]), dataOutIgnored)
 
 	case cmdFormatUnit:
 		t.formatUnit()
@@ -320,6 +353,7 @@ func (t *Disk) blockAndCount() (uint32, uint32) {
 }
 
 func (t *Disk) read() {
+	t.accesses.Add(1)
 	block, count := t.blockAndCount()
 
 	data := make([]uint8, 0, count*storage.BlockSize)
@@ -344,14 +378,14 @@ func (t *Disk) write() {
 	}
 
 	_, count := t.blockAndCount()
-	t.receive(int(count*storage.BlockSize), t.completeWrite)
+	t.receive(int(count*storage.BlockSize), dataOutBlocks)
 }
 
 // receive moves to the data out phase for as many bytes as given, and does
 // what is given with them once they are all in
-func (t *Disk) receive(length int, then func()) {
+func (t *Disk) receive(length int, then dataOutAction) {
 	if length == 0 {
-		then()
+		t.finishDataOut(then)
 		return
 	}
 	t.data = make([]uint8, length)
@@ -371,12 +405,11 @@ func (t *Disk) formatUnit() {
 		t.finishGood()
 		return
 	}
-	t.receive(4, func() {
-		t.receive(int(t.data[2])<<8|int(t.data[3]), t.finishGood)
-	})
+	t.receive(4, dataOutDefectHeader)
 }
 
 func (t *Disk) completeWrite() {
+	t.accesses.Add(1)
 	block, count := t.blockAndCount()
 
 	for i := uint32(0); i < count; i++ {
@@ -439,7 +472,7 @@ func (t *Disk) writeBuffer() {
 		t.fail(senseIllegalRequest)
 		return
 	}
-	t.receive(t.bufferLength(), t.completeWriteBuffer)
+	t.receive(t.bufferLength(), dataOutBuffer)
 }
 
 func (t *Disk) completeWriteBuffer() {

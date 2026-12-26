@@ -477,3 +477,32 @@ func (s *Bus) reset() {
 	}
 	s.selected = nil
 }
+
+// SelectedId is the id of the target holding the bus, or -1 while it is free
+func (s *Bus) SelectedId() int {
+	if s.selected == nil {
+		return -1
+	}
+	return int(s.selected.targetId())
+}
+
+// SelectId puts the bus back in the hands of a target, for one whose state is
+// restored
+func (s *Bus) SelectId(id int) {
+	s.selected = nil
+	if id >= 0 && id < len(s.targets) {
+		s.selected = s.targets[id]
+	}
+}
+
+// DiskAccesses counts the use of the disks, see Mac.HardDiskAccesses. It is
+// safe to call while the machine runs.
+func (s *Bus) DiskAccesses() uint64 {
+	n := uint64(0)
+	for _, t := range s.targets {
+		if disk, ok := t.(*Disk); ok {
+			n += disk.accesses.Load()
+		}
+	}
+	return n
+}

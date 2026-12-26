@@ -130,18 +130,26 @@ func (p *printer) Transmit(value uint8) {
 		return
 	}
 
-	if p.out == nil {
-		out, err := p.open()
-		if err != nil {
-			p.fail(err)
-			return
-		}
-		p.out = out
+	if err := p.load(); err != nil {
+		p.fail(err)
+		return
 	}
 
 	if _, err := p.out.Write([]uint8{value}); err != nil {
 		p.fail(err)
 	}
+}
+
+// load makes the sink if there is none yet
+func (p *printer) load() error {
+	if p.out != nil {
+		return nil
+	}
+	out, err := p.open()
+	if err == nil {
+		p.out = out
+	}
+	return err
 }
 
 // fail records what went wrong and says so once, since the machine carries on
@@ -161,6 +169,14 @@ func (p *printer) close() error {
 	err := p.out.Close()
 	p.out = nil
 	return err
+}
+
+// putAside leaves the page half printed to the state of the machine, which has
+// it, for it not to come out as close would have it
+func (p *printer) putAside() {
+	if _, is := p.out.(*imagewriter.ImageWriter); is {
+		p.out = nil
+	}
 }
 
 // portName is the port the printer is on, as the machine's own software names
