@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The pages and their dialogs, light or dark as the telephone is -->
+    <style name="Desk" parent="@android:style/Theme.DeviceDefault.DayNight">
+        <item name="android:windowActionBar">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorAccent">@color/accent</item>
+    </style>
+
+    <!-- The screen of the Macintosh, on black -->
+    <style name="Machine" parent="Desk">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+</resources>

@@ -452,6 +452,7 @@ izmac/
                       the group coded recording and the diskette layout
   frontend/macebiten/
   frontend/headless/
+  frontend/android/    a module of its own, in Kotlin over a Go bridge
   doc/
 ```
 
