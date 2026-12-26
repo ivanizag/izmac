@@ -2,6 +2,10 @@ package izmac
 
 import (
 	"io"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 
@@ -241,5 +245,39 @@ func TestEachModelHasItsOwnFiles(t *testing.T) {
 	}
 	if config.PramFile != "mine.bin" {
 		t.Errorf("-pram mine.bin gave %v", config.PramFile)
+	}
+}
+
+// A startup diskette is fetched by its name, once: the machine writes on it
+func TestAStartupDisketteIsDownloadedOnce(t *testing.T) {
+	image := make([]uint8, 400*1024)
+	image[1024] = 1
+	server := httptest.NewServer(http.HandlerFunc(
+		func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write(image) }))
+	defer server.Close()
+
+	plus := models[0]
+	url := plus.disketteURL
+	plus.disketteURL = server.URL
+	defer func() { plus.disketteURL = url }()
+
+	filename := filepath.Join(t.TempDir(), plus.disketteFile)
+	if err := DownloadStartupDiskette(filename); err != nil {
+		t.Fatal(err)
+	}
+	if data, err := os.ReadFile(filename); err != nil || len(data) != len(image) {
+		t.Fatalf("%v bytes were kept, %v", len(data), err)
+	}
+
+	image[1024] = 2
+	if err := DownloadStartupDiskette(filename); err != nil {
+		t.Fatal(err)
+	}
+	if data, _ := os.ReadFile(filename); data[1024] != 1 {
+		t.Error("the diskette that was there has been written over")
+	}
+
+	if err := DownloadStartupDiskette(filepath.Join(t.TempDir(), "other.dsk")); err == nil {
+		t.Error("a diskette izmac knows nothing about was downloaded")
 	}
 }

@@ -1,10 +1,12 @@
 package izmac
 
 import (
+	"bytes"
 	"math/rand"
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/ivanizag/izmac/storage"
 )
@@ -517,5 +519,57 @@ func TestTheDriveReportsWhatIsInIt(t *testing.T) {
 	}
 	if d.drives[driveInternal].hasDisk() {
 		t.Error("the drive still holds a diskette after the eject")
+	}
+}
+
+// A track the machine has written stays in the drive until the motor stops,
+// and an application in the background may not last until then
+func TestSyncWritesATrackWithTheMotorStillOn(t *testing.T) {
+	const track = 3
+
+	m := newTestMac(t)
+	source := mountDiskette(t, m.iwm, driveInternal, "source.dsk", 21)
+	mountDiskette(t, m.iwm, driveExternal, "target.dsk", 22)
+
+	driver := newSonyDriver(t, m.iwm)
+	driver.selectDrive(driveInternal)
+	driver.start()
+	driver.seek(track)
+	driver.selectSide(0)
+	stream := driver.readBytes(len(m.iwm.drives[driveInternal].trackData))
+
+	driver.selectDrive(driveExternal)
+	driver.start()
+	driver.seek(track)
+	driver.selectSide(0)
+	driver.nextByte()
+	driver.writeBytes(stream)
+
+	target := m.iwm.drives[driveExternal]
+	if !target.trackDirty {
+		t.Fatal("the track was written already, there is nothing to sync")
+	}
+
+	synced := make(chan error, 1)
+	go func() { synced <- m.SyncDiskettes() }()
+	for len(m.commandChannel) == 0 {
+		time.Sleep(time.Millisecond)
+	}
+	m.executeCommands()
+	if err := <-synced; err != nil {
+		t.Fatal(err)
+	}
+
+	written, err := os.ReadFile(target.disk.Name())
+	if err != nil {
+		t.Fatal(err)
+	}
+	from := storage.BlockOf(track, 0, 0, 2) * storage.BlockSize
+	to := from + storage.SectorsInTrack(track)*storage.BlockSize
+	if !bytes.Equal(written[from:to], source[from:to]) {
+		t.Error("the track on the host is not the one the machine wrote")
+	}
+	if !target.hasDisk() {
+		t.Error("the diskette was taken out")
 	}
 }
