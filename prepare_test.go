@@ -624,3 +624,57 @@ func TestAFolderIsKeptApartForTheModelsOfMFS(t *testing.T) {
 		}
 	}
 }
+
+func TestUnpackLeavesEveryImageOfAnArchiveInTheFolder(t *testing.T) {
+	archive := writeZip(t, "set.zip",
+		[]string{"Set/One.dsk", "Set/Two.dsk", "Set/Three.dsk"},
+		[][]uint8{diskette('1'), diskette('2'), diskette('3')})
+
+	// More of them than there are drives, and none is left out
+	folder := t.TempDir()
+	paths, err := Unpack(archive, folder, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(paths) != 3 {
+		t.Fatalf("the images are %v, wanted the three of them", paths)
+	}
+	for i, name := range []string{"One.dsk", "Two.dsk", "Three.dsk"} {
+		if paths[i] != filepath.Join(folder, name) {
+			t.Errorf("the image %v is %v, wanted %v", i, paths[i], name)
+		}
+		data, err := os.ReadFile(paths[i])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(data, diskette(uint8('1'+i))) {
+			t.Errorf("%v is not the image that was in the archive", name)
+		}
+	}
+}
+
+func TestUnpackNeverWritesOverAnImage(t *testing.T) {
+	source := filepath.Join(t.TempDir(), "Work.dsk")
+	folder := t.TempDir()
+
+	for i, name := range []string{"Work.dsk", "Work 2.dsk"} {
+		if err := os.WriteFile(source, diskette(uint8('1'+i)), 0o600); err != nil {
+			t.Fatal(err)
+		}
+		paths, err := Unpack(source, folder, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(paths) != 1 || paths[0] != filepath.Join(folder, name) {
+			t.Fatalf("the image is %v, wanted %v", paths, name)
+		}
+	}
+
+	data, err := os.ReadFile(filepath.Join(folder, "Work.dsk"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if data[0] != '1' {
+		t.Error("the second image was written over the first")
+	}
+}

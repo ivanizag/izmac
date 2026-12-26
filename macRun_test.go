@@ -246,3 +246,26 @@ func TestASpinIsAScanLine(t *testing.T) {
 			cyclesPerSpin, cyclesPerLine)
 	}
 }
+
+// A frontend that may be ended in the background waits for the diskettes to be
+// written, and the machine it waits for is as likely paused as not
+func TestTheDiskettesAreSyncedRunningAndPaused(t *testing.T) {
+	m := newTestMac(t)
+	go m.Run()
+	defer m.SendCommand(CommandKill)
+
+	for _, command := range []int{CommandStart, CommandPause} {
+		m.SendCommand(command)
+
+		done := make(chan error, 1)
+		go func() { done <- m.SyncDiskettes() }()
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Errorf("after the command %v: %v", command, err)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("after the command %v the diskettes were never synced", command)
+		}
+	}
+}

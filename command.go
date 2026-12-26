@@ -38,6 +38,10 @@ const (
 	// CommandPasteText puts text from the host on the clipboard of the
 	// machine. It is sent by Mac.PasteText(), which carries the text.
 	CommandPasteText
+	// CommandSyncDiskettes writes back what the machine has left for the
+	// diskettes without taking them out. It is sent by Mac.SyncDiskettes(),
+	// which waits for it.
+	CommandSyncDiskettes
 )
 
 type command interface {
@@ -92,6 +96,32 @@ func (m *Mac) SendDisketteCommand(commandId int, drive int, filename string) {
 		drive:    drive,
 		filename: filename,
 	}
+}
+
+// commandSync is a command somebody waits for, told how it went on done
+type commandSync struct {
+	id   int
+	done chan error
+}
+
+func (c *commandSync) getId() int {
+	return c.id
+}
+
+/*
+SyncDiskettes writes back whatever the machine has left for the diskettes and
+waits for it to be done, with the diskettes staying in their drives. It is
+FlushDiskettes for a frontend, which is on another goroutine than the drives:
+one that can be ended with no warning, as an Android application in the
+background is, calls it while there is still time.
+
+The machine has to be running, paused or not, since it is its run loop that
+answers.
+*/
+func (m *Mac) SyncDiskettes() error {
+	done := make(chan error, 1)
+	m.commandChannel <- &commandSync{id: CommandSyncDiskettes, done: done}
+	return <-done
 }
 
 // toggleSpeed switches between the speed configured and full speed, and back
@@ -160,6 +190,10 @@ func (m *Mac) executeCommands() bool {
 			case CommandPasteText:
 				if text, carried := c.(*commandText); carried {
 					m.startPaste(text.text)
+				}
+			case CommandSyncDiskettes:
+				if sync, waited := c.(*commandSync); waited {
+					sync.done <- m.FlushDiskettes()
 				}
 			}
 		default:

@@ -2,6 +2,8 @@ package izmac
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"github.com/ivanizag/izmac/storage"
@@ -124,6 +126,26 @@ var models = []*Model{
 		disketteFile:   earlyDisketteFile, disketteURL: earlyDisketteURL,
 		disketteName: "MacWrite and MacPaint 1.0",
 	},
+}
+
+/*
+DownloadStartupDiskette fetches one of the diskettes a model starts with when
+nothing is named, told by the name izmac keeps it with, for a frontend to offer
+them as any other. An image that is there already is left as it is, since the
+machine writes on it.
+*/
+func DownloadStartupDiskette(filename string) error {
+	for _, m := range models {
+		if m.disketteFile != filepath.Base(filename) {
+			continue
+		}
+		if _, err := os.Stat(filename); err == nil {
+			return nil
+		}
+		_, err := storage.DownloadDiskette(filename, m.disketteURL)
+		return err
+	}
+	return fmt.Errorf("%v is not a diskette izmac downloads", filepath.Base(filename))
 }
 
 // modelOptions lists the models as the command line takes them

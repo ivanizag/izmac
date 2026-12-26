@@ -1,6 +1,7 @@
 package izmac
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"io"
@@ -148,6 +149,83 @@ func (c *Configuration) prepare(filename string) ([]preparedImage, error) {
 	}
 
 	return c.place(filename, found, format == "")
+}
+
+/*
+Unpack writes the disk images a file holds in a folder, each as a plain image
+the machine can write to, and returns their paths. It takes what the command
+line does: a disk image, which is copied, an archive with any number of them,
+or loose files, which go on a new volume.
+
+It is for a frontend that keeps the disks itself, one on a system where the
+files of the user can not be written in place. No image already in the folder
+is written over: one with a name that is taken gets a number.
+*/
+func Unpack(filename string, folder string, messages io.Writer) ([]string, error) {
+	c := &Configuration{Messages: messages}
+	images, err := c.prepare(filename)
+	if err != nil {
+		return nil, err
+	}
+
+	paths := make([]string, 0, len(images))
+	for _, image := range images {
+		path, err := image.writeTo(folder)
+		if err != nil {
+			return paths, err
+		}
+		paths = append(paths, path)
+	}
+	return paths, nil
+}
+
+// writeTo writes a prepared image in a folder and returns its path. One that
+// is a file is copied without being held in memory, as a hard disk can be big.
+func (image preparedImage) writeTo(folder string) (string, error) {
+	if image.data != nil {
+		return writeNewImage(folder, image.label, image.kind, bytes.NewReader(image.data))
+	}
+
+	file, err := os.Open(image.name)
+	if err != nil {
+		return "", fmt.Errorf("can not open the disk image: %w", err)
+	}
+	defer file.Close()
+	return writeNewImage(folder, filepath.Base(image.name), image.kind, file)
+}
+
+// writeNewImage writes an image in a folder under a name not taken there
+func writeNewImage(folder string, label string, kind storage.Kind, data io.Reader) (string, error) {
+	stem := unwrap.SafeName(unwrap.Stem(label))
+	if stem == "" {
+		stem = "disk"
+	}
+	extension := ".img"
+	if kind == storage.KindFloppy {
+		extension = ".dsk"
+	}
+
+	for i := 1; ; i++ {
+		path := filepath.Join(folder, stem+extension)
+		if i > 1 {
+			path = filepath.Join(folder, fmt.Sprintf("%v %v%v", stem, i, extension))
+		}
+
+		file, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+		if errors.Is(err, os.ErrExist) {
+			continue
+		}
+		if err != nil {
+			return "", fmt.Errorf("can not keep %v: %w", label, err)
+		}
+
+		_, err = io.Copy(file, data)
+		if err = errors.Join(err, file.Close()); err != nil {
+			os.Remove(path)
+			return "", fmt.Errorf("can not keep %v: %w", label, err)
+		}
+		return path, nil
+	}
 }
 
 /*

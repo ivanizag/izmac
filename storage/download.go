@@ -25,6 +25,12 @@ something else leaves no file behind to be picked up as good next time.
 
 const downloadTimeout = 2 * time.Minute
 
+// Download fetches a file of up to limit bytes, for a frontend with disks of
+// its own to offer. The name is what is being fetched, for the errors.
+func Download(url string, limit int64, name string) ([]uint8, error) {
+	return download(url, limit, name)
+}
+
 /*
 download reads a URL into memory, up to limit bytes so that a wrong URL can
 not be pulled in forever. The name is what is being fetched, for the errors.
