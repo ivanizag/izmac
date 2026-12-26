@@ -32,10 +32,13 @@ type blockDiskBareVolume struct {
 
 /*
 newBareVolumeDisk puts a bare volume on the bus behind a made up driver
-descriptor map, partition map and SCSI driver. The SCSI driver is real code
-and has to come from somewhere, so it is passed in rather than invented.
+descriptor map, partition map and SCSI driver: the one given, or izmac's own
+if there is none.
 */
 func newBareVolumeDisk(volume BlockDisk, scsiDriver *ScsiDriver) (BlockDisk, error) {
+	if scsiDriver == nil {
+		scsiDriver = OwnScsiDriver()
+	}
 	if scsiDriver.Blocks() > scsiDriverBlocks {
 		return nil, fmt.Errorf("the SCSI driver takes %v blocks, more than the %v the "+
 			"layout leaves for it", scsiDriver.Blocks(), scsiDriverBlocks)

@@ -31,8 +31,8 @@ const (
 	// testRom is the ROM izmac targets, the Plus v3
 	testRom = testImages + "/macplus.rom"
 
-	// testScsiDriver is a blank disk formatted by Apple's HD SC Setup, the
-	// driver of a disk that comes without one
+	// testScsiDriver is a blank disk formatted by Apple's HD SC Setup, to
+	// borrow its SCSI driver
 	testScsiDriver = testImages + "/hddriver.img"
 
 	// testSystemSixDisk is System 6.0.8 on a bare 2 MB volume, with the desk
@@ -105,8 +105,8 @@ func testImage(t testing.TB, name string) string {
 
 /*
 testConfig is a configuration for a machine on the test images, with nothing
-in its drives yet, for an end to end test, which -short skips: the test ROM, the SCSI driver for bare volumes, and the
-parameter RAM in a file of the test's own. The default is a file on the
+in its drives yet, for an end to end test, which -short skips: the test ROM,
+and the parameter RAM in a file of the test's own. The default is a file on the
 working directory that outlives the run, and the clock starts from what it
 holds: a machine booted from a parameter RAM left by a run an hour ago
 believes it is an hour ago.
@@ -119,7 +119,6 @@ func testConfig(t testing.TB) *izmac.Configuration {
 
 	config := izmac.NewConfiguration()
 	config.RomFile = testRom
-	config.ScsiDriverFile = testScsiDriver
 	config.PramFile = filepath.Join(t.TempDir(), "pram.bin")
 	config.Messages = io.Discard
 	return config

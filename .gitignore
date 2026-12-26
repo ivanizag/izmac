@@ -31,3 +31,6 @@ izmac-*.zip
 
 # The windowed frontend, as go build ./frontend/macebiten leaves it
 /macebiten
+
+# The SCSI driver izmac embeds, assembled from the source next to it
+!/storage/scsidriver/scsidriver.bin

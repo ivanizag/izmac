@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"encoding/binary"
 	"os"
+	"os/exec"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -236,11 +238,55 @@ func TestAPartitionedDiskIsNotDressed(t *testing.T) {
 	}
 }
 
-// Without a SCSI driver there is nothing to send the ROM to, so the volume is
-// turned away rather than attached to fail later
-func TestABareVolumeWithoutAScsiDriverIsRefused(t *testing.T) {
-	_, err := NewBlockDisk(writeVolume(t, 40), nil, false)
-	if err == nil {
-		t.Fatal("a bare volume was attached with no SCSI driver to boot through")
+// With no SCSI driver given the volume gets the one izmac carries, described in
+// the maps the way the ROM and the formatters look for it
+func TestABareVolumeGetsTheScsiDriverOfIzmac(t *testing.T) {
+	disk, err := NewBlockDisk(writeVolume(t, 40), nil, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	scsiDriver, err := readScsiDriverAt(bytes.NewReader(readAll(t, disk)), "the disk")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(scsiDriver.code, ownScsiDriver) {
+		t.Error("the SCSI driver on the disk is not the one of izmac")
+	}
+	if scsiDriver.Processor != "68000" {
+		t.Errorf("the SCSI driver is for %q", scsiDriver.Processor)
+	}
+}
+
+func readAll(t *testing.T, disk BlockDisk) []uint8 {
+	t.Helper()
+	var data []uint8
+	for i := uint32(0); i < disk.Blocks(); i++ {
+		block, err := disk.Read(i)
+		if err != nil {
+			t.Fatal(err)
+		}
+		data = append(data, block...)
+	}
+	return data
+}
+
+// The driver embedded has to be the one the source makes. The assembler is not
+// something every machine has, so without it there is nothing to compare.
+func TestTheScsiDriverIsTheOneOfItsSource(t *testing.T) {
+	if _, err := exec.LookPath("m68k-linux-gnu-as"); err != nil {
+		t.Skip("there is no assembler for the 68000 here")
+	}
+
+	built := filepath.Join(t.TempDir(), "driver.bin")
+	if out, err := exec.Command("scsidriver/build.sh", built).CombinedOutput(); err != nil {
+		t.Fatalf("the SCSI driver does not build: %v\n%s", err, out)
+	}
+	data, err := os.ReadFile(built)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(data, ownScsiDriver) {
+		t.Error("scsidriver.bin is not what scsidriver.s makes, run scsidriver/build.sh")
 	}
 }

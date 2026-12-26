@@ -15,7 +15,7 @@ test changes them: each machine gets a copy of its own.
 | `mac128k.rom`, `mac512k.rom` | 64K each | The two revisions of the 64K ROM of the Macintosh 128K and 512K, checksums 28BA61CE and 28BA4E50, the ones izmac downloads for `-model 128k` and `-model 512k` |
 | `system41.dsk` | 800K | System 4.1 and the Finder 5.5, of 1987, on a startup diskette and nothing else |
 | `teachtext.bin` | 19K | TeachText in MacBinary, an application as the archives keep them |
-| `hddriver.img` | 64K | The start of a disk formatted by Apple's HD SC Setup, its partition map and driver: the SCSI driver a bare volume such as `system6.img` borrows |
+| `hddriver.img` | 64K | The start of a disk formatted by Apple's HD SC Setup, its partition map and driver: for the test that a bare volume can borrow the SCSI driver of another disk, as `-scsidriver` does |
 | `system-tools.dsk`, `utilities-1.dsk`, `utilities-2.dsk`, `printing-tools.dsk` | 800K each | The four diskettes System 6.0.8 came on, as they were: the Installer, HD SC Setup, Font/DA Mover and the printer drivers |
 
 The disks and archives of the [activities](../doc/activities/README.md) are

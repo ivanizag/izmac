@@ -416,82 +416,38 @@ func writeVolumeImage(t *testing.T, name string) string {
 	return filename
 }
 
-/*
-A bare volume is attached behind a borrowed SCSI driver, so it is accepted
-however it was named. Naming it with -hd and naming it on its own have to
-behave alike, which is why the disks are looked at rather than the way they
-got there.
-*/
-func TestABareVolumeAsksForAScsiDriver(t *testing.T) {
-	volume := writeVolumeImage(t, "volume.dsk")
-
-	for _, args := range [][]string{
-		{"-rom", "rom.bin", volume},
-		{"-rom", "rom.bin", "-hd", volume},
-	} {
-		c := NewConfiguration()
-		err := c.ParseFlags("izmac", args, io.Discard)
-		if err != nil {
-			t.Fatalf("a bare volume was refused with %v: %v", args, err)
-		}
-
-		wanted, err := c.needsScsiDriver()
-		if err != nil {
-			t.Fatal(err)
-		}
-		if !wanted {
-			t.Errorf("%v left the bare volume without asking for a SCSI driver", args)
-		}
-	}
-}
-
-// A SCSI driver is only wanted for a bare volume. A disk that carries its own
-// is not a reason to go looking, still less to download one.
-func TestAPartitionedDiskAsksForNoScsiDriver(t *testing.T) {
+// No SCSI driver is looked for unless one is named: the bare volumes have
+// izmac's own
+func TestNoScsiDriverIsBorrowedUnlessNamed(t *testing.T) {
 	c := NewConfiguration()
 	err := c.ParseFlags("izmac",
-		[]string{"-rom", "rom.bin", writeImage(t, "hard.img", 4*1024*1024, true)}, io.Discard)
+		[]string{"-rom", "rom.bin", writeVolumeImage(t, "volume.dsk")}, io.Discard)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("a bare volume was refused: %v", err)
 	}
 
-	wanted, err := c.needsScsiDriver()
+	scsiDriver, err := c.scsiDriver()
 	if err != nil {
 		t.Fatal(err)
 	}
-	if wanted {
-		t.Error("a partitioned disk asked for a SCSI driver")
+	if scsiDriver != nil {
+		t.Error("a SCSI driver was borrowed though none was named")
 	}
 }
 
-func TestTheDefaultScsiDriverIsUsedWhenNoneIsNamed(t *testing.T) {
-	c := NewConfiguration()
-	err := c.ParseFlags("izmac", []string{"-rom", "rom.bin"}, io.Discard)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	if c.ScsiDriverFile != defaultScsiDriverFile {
-		t.Errorf("the SCSI driver defaults to %v, wanted %v",
-			c.ScsiDriverFile, defaultScsiDriverFile)
-	}
-	if !c.scsiDriverIsDefault {
-		t.Error("the default SCSI driver was not marked as downloadable")
-	}
-}
-
-// One named on the command line is the caller's to provide, so it is never
-// fetched behind their back
-func TestANamedScsiDriverIsNeverDownloaded(t *testing.T) {
+// One that was named and is not there is an error, not a reason to use
+// another in its place
+func TestANamedScsiDriverHasToBeThere(t *testing.T) {
 	c := NewConfiguration()
 	err := c.ParseFlags("izmac",
-		[]string{"-rom", "rom.bin", "-scsidriver", "mine.img"}, io.Discard)
+		[]string{"-rom", "rom.bin", "-scsidriver", filepath.Join(t.TempDir(), "mine.img")},
+		io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}
 
-	if c.scsiDriverIsDefault {
-		t.Error("a SCSI driver named on the command line was marked as downloadable")
+	if _, err := c.scsiDriver(); err == nil {
+		t.Error("a SCSI driver that is not there was accepted")
 	}
 }
 

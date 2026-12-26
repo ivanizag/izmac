@@ -255,9 +255,6 @@ func TestAFolderTooBigForADisketteGoesOnTheBus(t *testing.T) {
 		t.Errorf("the volume is a %v, wanted a bare volume for the SCSI driver to be "+
 			"made up in front of", kind)
 	}
-	if needed, _ := c.needsScsiDriver(); !needed {
-		t.Errorf("a volume made in memory does not ask for a SCSI driver")
-	}
 }
 
 func TestAFileThatIsNotADiskImageGoesOnAVolume(t *testing.T) {

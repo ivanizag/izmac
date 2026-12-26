@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"bytes"
 	"encoding/binary"
 	"os"
 	"testing"
@@ -194,8 +195,16 @@ func TestAHardDiskInMemoryTakesWrites(t *testing.T) {
 	}
 }
 
-func TestABareVolumeInMemoryWantsASCSIDriver(t *testing.T) {
-	if _, err := NewBlockDiskData("volume.dsk", volumeImage(2<<20, 2<<20), nil); err == nil {
-		t.Errorf("a bare volume went on the bus with no SCSI driver to boot it")
+func TestABareVolumeInMemoryGetsAScsiDriver(t *testing.T) {
+	disk, err := NewBlockDiskData("volume.dsk", volumeImage(2<<20, 2<<20), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	block, err := disk.Read(scsiDriverStart)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(block, ownScsiDriver[:BlockSize]) {
+		t.Error("the volume has no SCSI driver in front of it")
 	}
 }

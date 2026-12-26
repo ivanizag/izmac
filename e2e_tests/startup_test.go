@@ -6,7 +6,7 @@ import (
 
 /*
 The ways a Plus starts, each to the Finder on the test images: from a
-diskette, from a hard disk that is a bare volume and borrows its SCSI driver,
+diskette, from a hard disk that is a bare volume and gets izmac's SCSI driver,
 and from a partitioned one with Apple's own driver, which is also System 7.
 What says the machine got there is the Finder running, and the volume it
 started from.

@@ -21,7 +21,6 @@ for the others and which a test of this package can not import.
 const (
 	testImages            = "test_images"
 	testRom               = testImages + "/macplus.rom"
-	testScsiDriver        = testImages + "/hddriver.img"
 	testSystemSixDisk     = testImages + "/system6.img"
 	testSystemSixDiskette = testImages + "/system6.dsk"
 
@@ -56,8 +55,8 @@ func bootedMac(t *testing.T) *Mac {
 
 /*
 testConfig is a configuration for a machine on the test images, with nothing
-in its drives yet, for an end to end test, which -short skips: the test ROM, the SCSI driver for bare volumes, and the
-parameter RAM in a file of the test's own. The default is a file on the
+in its drives yet, for an end to end test, which -short skips: the test ROM,
+and the parameter RAM in a file of the test's own. The default is a file on the
 working directory that outlives the run, and the clock starts from what it
 holds: a machine booted from a parameter RAM left by a run an hour ago
 believes it is an hour ago.
@@ -70,7 +69,6 @@ func testConfig(t testing.TB) *Configuration {
 
 	config := NewConfiguration()
 	config.RomFile = testRom
-	config.ScsiDriverFile = testScsiDriver
 	config.PramFile = filepath.Join(t.TempDir(), "pram.bin")
 	config.Messages = io.Discard
 	return config
